@@ -21,6 +21,9 @@
 #define CYCLES 10
 #define RETRIES 5
 #define DELAY 60
+#define MAX_MS_PER_REV 10000UL          // pump counts as stalled if one revolution takes longer than this
+#define CALIBRATION_TIMEOUT_MS 300000UL // give up filling the tube during calibration after 5 minutes
+#define MIN_XDELAY_SECS 30              // shortest sleep between server checks
 #define SITE_DIR "microscape"
 #define SITE_ID "autosampler"
 #define APN "hologram"
@@ -66,6 +69,7 @@ uint8_t cycle = 10;
 uint16_t xdelay = 360;
 bool state = true;
 float currentML = 0;
+bool currentMLPending = false;   // true while pumped volume hasn't reached the server yet
 float ml_per_sample = totalTargetVolume/cycle;
 char alerts[50];
 bool readState = false;
@@ -155,6 +159,9 @@ void y2k2datetime(DATETIME* cal, const uint32_t y2ksecs);
 int getRSSI(uint8_t* rssi_p);
 int _dbgPrintOperators(void);
 bool powerOnSimCom();
+bool parseNumber(const char* s, float* out);
+bool httpInit();
+bool waitForMagnetToPass();
 // === FIX: new helper for zombie-modem recovery ===
 void modemHardPowerCycle();
 uint8_t operators_len = 0;
@@ -256,6 +263,8 @@ MCP7940_Class MCP7940;
 // SIM7000
 char response[CHARBUFF]; // sim7000 serial response buffer
 String dataStr;          // Transmit URL
+int lastHttpCode = 0;       // code from the last +HTTPACTION URC, 0 if none arrived
+bool bearerDropped = false; // set when the modem reports +SAPBR 1: DEACT
 bool retrieveFromWeb() {
   bool ret = false;
   static uint16_t upload_fails = 0;
@@ -277,7 +286,7 @@ bool retrieveFromWeb() {
   }
 
   if (net_reg_fails > NET_REG_FAILS_LIMIT_BEGIN &&
-     !(net_reg_fails % 3 * NET_REG_FAILS_LIMIT_RATE)) {
+     !(net_reg_fails % (3 * NET_REG_FAILS_LIMIT_RATE))) {
     Serial.println(F("netReg failure high. Reseting"));
     hardResetSimCom();
   }
@@ -328,11 +337,16 @@ bool retrieveFromWeb() {
     updateRTC(&g_datetime);
   }
 
+  // Upload the volume the last logToWeb() failed to send, so the
+  // server's currentML is up to date before we read it back.
+  if (currentMLPending) sendAlert("0");
+
   for (uint8_t i = 0; i < HTTP_UPLOAD_TRY_TIMES; i++) {
     ret = ReadAll();
     if (ret == false) {
       upload_fails++;
-      if(strstr(response, "+HTTPACTION: 0,601") != NULL || strstr(response, "DEACT") != NULL){
+      if(lastHttpCode == 601 || bearerDropped || strstr(response, "DEACT") != NULL){
+        bearerDropped = false;
         Serial.println(F("Bearer died mid-request - reopening"));
         sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
         closeBearer();
@@ -364,6 +378,16 @@ cleanup:
   return ret;
 }
 
+
+// Parse a number from a server value. Unlike atof(), text that isn't a
+// number is rejected instead of silently turning into 0.
+bool parseNumber(const char* s, float* out) {
+  char* end;
+  float value = strtod(s, &end);
+  if (end == s) return false;
+  *out = value;
+  return true;
+}
 
 bool ReadAll() {
   bool condition = true;
@@ -414,8 +438,7 @@ bool ReadState(){
   dataStr += "\"";
 
   // 2. Initialize HTTP session
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     readState = false;
     return false;
   }
@@ -495,6 +518,13 @@ bool ReadCurrentML(){
     return false;
   }
 
+  // The server copy is stale until the last pumped volume is uploaded,
+  // so keep counting from the local value instead of rolling it back.
+  if (currentMLPending) {
+    Serial.println(F("Keeping local currentML, last upload failed"));
+    return true;
+  }
+
   dataStr = "AT+HTTPPARA=\"URL\",\"http://www.bosl.com.au/IoT/";
   dataStr += SITE_DIR;
   dataStr += "/scripts/ReadMe_v2.php?SiteName=";
@@ -503,8 +533,7 @@ bool ReadCurrentML(){
   dataStr += "currentML";
   dataStr += "\"";
 
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) return false;
+  if (!httpInit()) return false;
 
   sendATcmd(F("AT+HTTPPARA=\"CID\",1"), "OK", 1000);
   if (strstr(response, "ERROR")) {
@@ -548,7 +577,8 @@ bool ReadCurrentML(){
   int parsed = sscanf(p, "%[^\r\n]", buffer);
   if (parsed != 1) return false;
 
-  float restored = atof(buffer);
+  float restored;
+  if (!parseNumber(buffer, &restored)) return false;
   if (restored < 0.0f || restored > 100000.0f) return false;
 
   currentML = restored;
@@ -573,8 +603,7 @@ bool ReadMLSample(){
   dataStr += "\"";
 
   // 2. Initialize HTTP session
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     return false;
   }
 
@@ -628,7 +657,10 @@ bool ReadMLSample(){
     Serial.println(F("ml_per_sample Not Found! "));
     return false;
   }
-  ml_per_sample = atof(buffer);
+  if (!parseNumber(buffer, &ml_per_sample)) {
+    Serial.println(F("ml_per_sample is not a number! "));
+    return false;
+  }
   return true;
 
 }
@@ -649,8 +681,7 @@ bool ReadMLRev(){
   dataStr += "\"";
 
   // 2. Initialize HTTP session
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     return false;
   }
 
@@ -705,7 +736,12 @@ bool ReadMLRev(){
     Serial.println(F("ml_per_rev Not Found! "));
     return false;
   }
-  ml_per_rev = atof(buffer);
+  float value;
+  if (!parseNumber(buffer, &value) || value <= 0.0f) {
+    Serial.println(F("ml_per_rev is not a positive number! "));
+    return false;
+  }
+  ml_per_rev = value;
   return true;
 
 }
@@ -726,8 +762,7 @@ bool ReadCycle(){
   dataStr += "\"";
 
   // 2. Initialize HTTP session
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     return false;
   }
 
@@ -802,8 +837,7 @@ bool ReadTotalTargetVolume(){
   dataStr += "\"";
 
   // 2. Initialize HTTP session
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     return false;
   }
 
@@ -856,10 +890,17 @@ bool ReadTotalTargetVolume(){
   char buffer[15];
   int parsed = sscanf(p, "%[^\r\n]", buffer);
   if (parsed != 1){
-    Serial.println(F("cycle Not Found! "));
+    Serial.println(F("totalTargetVolume Not Found! "));
     return false;
   }
-  totalTargetVolume = atof(buffer);
+  // A non-number or 0 here would make the device think the target is
+  // already reached and put it to sleep until the battery is changed.
+  float value;
+  if (!parseNumber(buffer, &value) || value <= 0.0f) {
+    Serial.println(F("totalTargetVolume is not a positive number! "));
+    return false;
+  }
+  totalTargetVolume = value;
   return true;
 
 }
@@ -881,8 +922,7 @@ bool ReadXDelay(){
   dataStr += "\"";
 
   // 2. Initialize HTTP session
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     return false;
   }
 
@@ -1301,6 +1341,17 @@ cleanup:
   return ret;
 }
 
+// Start an HTTP session. If one was left open (HTTPINIT answers ERROR),
+// close it and try once more so a stale session can't block every request.
+bool httpInit() {
+  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
+  if (strstr(response, "ERROR") == NULL) return true;
+  Serial.println(F("HTTPINIT failed - closing stale session and retrying"));
+  sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
+  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
+  return strstr(response, "ERROR") == NULL;
+}
+
 bool sendAlert(String message){
 
   bool ret = false;
@@ -1337,16 +1388,20 @@ bool sendAlert(String message){
   // // dataStr += AFDIST;
   dataStr += "\"";
 
-  sendATcmd(F("AT+HTTPINIT"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
+  if (!httpInit()) {
     return false;
   }
   sendATcmd(F("AT+HTTPPARA=\"CID\",1"), "OK", 1000);
   if (strstr(response, "ERROR")) {
+    sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
     return false;
   }
 
   sendATcmd(dataStr, "OK", 2000);  // check what the HTTPTIMEOUT is
+  if (strstr(response, "ERROR")) {
+    sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
+    return false;
+  }
 
   if (sendATcmd(F("AT+HTTPACTION=0"), "OK", 5000) == false) {
     sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
@@ -1362,6 +1417,7 @@ bool sendAlert(String message){
   // 6. Wait for the session to become idle, then close it
   sendATcmd(F("AT+HTTPSTATUS?"), "+HTTPSTATUS: GET,0,0,0", 1000, 2);
   sendATcmd(F("AT+HTTPTERM"), "OK", 1000, 3);
+  currentMLPending = false;  // every alert carries currentML
   return true;
 }
 
@@ -1519,14 +1575,15 @@ int storeOperators(){
 
         start = strstr(start, "(");//start of a operators listing
         if(start == NULL){return false;}
-        end   = strstr(start, "),") + 1;//end of an operator listing
+        end   = strstr(start, "),");//end of an operator listing
         if(end == NULL){return false;}
+        end += 1;
 
         len = end - start;//check that the matches are of reasonable length
         if(len > CHARBUFF){return false;} 
 
         Operator* o = &operators[operators_len];
-        uint8_t matches = sscanf(start, "(%d,%*[^,],%*[^,],\"%6[^\"]\",%d)", &o->status, &o->mccmnc, &o->netact);
+        uint8_t matches = sscanf(start, "(%hhu,%*[^,],%*[^,],\"%6[^\"]\",%hhu)", &o->status, o->mccmnc, &o->netact);
         if(matches == 3){
             o->rssi = 99;//not known or not detectable
             operators_len++;
@@ -1639,20 +1696,18 @@ bool RinseOnce() {
     MagneticStrength = analogRead(HALL_SENSOR_PIN) * 1.0;
     MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / 1024.0 * 100.0;
 
+    bool stalled = false;
     if (MagneticStrength > (MaxVal - 1)) {
       RevCounter += 1;
-      do {
-        MagneticStrength = analogRead(HALL_SENSOR_PIN) * 1.0;
-        MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / 1024.0 * 100.0;
-      } while (MagneticStrength > (MinVal + 1));
+      stalled = !waitForMagnetToPass();
     }
 
-    if (((millis() - StartTime) > (2UL * rinseTime)) || RevCounter > (2 * revolutions)) {
-      // Failed: too slow or too many revolutions
+    if (stalled || ((millis() - StartTime) > (2UL * rinseTime)) || RevCounter > (2 * revolutions)) {
+      // Failed: stalled, too slow or too many revolutions
       digitalWrite(PUMP_FWD_PIN, LOW);
       digitalWrite(SWA, LOW);
       digitalWrite(XKC_SENSOR_PIN, LOW);
-      Serial.println(F("RinseOnce: FAILED (timeout/excess revs)"));
+      Serial.println(F("RinseOnce: FAILED (stall/timeout/excess revs)"));
       return false;
     }
 
@@ -1695,29 +1750,34 @@ int NoOfRevolutions() {
   digitalWrite(SWA, HIGH);
   
   int RevCounter = 0;
+  bool failed = false;
 
   while (digitalRead(XKC_SENSOR_PIN) == 0) {
     MagneticStrength = analogRead(HALL_SENSOR_PIN) * 1.0;
     MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / 1024.0 * 100.0;
-    
+
     // If the magnet is detected (strength is higher than Max threshold)
     if (MagneticStrength > (MaxVal - 1)) {
       RevCounter += 1; // Increment your revolution count
-      
-      // Wait in this small loop until the magnet moves away
+
+      // Wait until the magnet moves away
       // This ensures one physical spin = exactly one count
-      do {
-        MagneticStrength = analogRead(HALL_SENSOR_PIN) * 1.0;
-        MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / 1024.0 * 100.0;
-      } while (MagneticStrength > (MinVal + 1));
+      if (!waitForMagnetToPass()) { failed = true; break; }
     }
-        
+
+    // Water never reached the XKC sensor
+    if (millis() - startTime > CALIBRATION_TIMEOUT_MS) { failed = true; break; }
+
     delay(1);
   }
-  
+
   // 3. SHUTDOWN AND RETURN
   digitalWrite(PUMP_FWD_PIN, LOW);
   digitalWrite(SWA, LOW);
+  if (failed) {
+    Serial.println(F("Caliberation FAILED (stall/timeout)"));
+    return -1;
+  }
   Serial.println("Caliberation Done Baby!");
   Serial.print("Rev: ");
   RevCounter += 2;
@@ -1727,6 +1787,20 @@ int NoOfRevolutions() {
   return RevCounter;
 }
 
+// Wait until the magnet moves away from the hall sensor so one revolution
+// counts once. Returns false if the pump stalls with the magnet at the sensor.
+bool waitForMagnetToPass() {
+  unsigned long t0 = millis();
+  do {
+    MagneticStrength = analogRead(HALL_SENSOR_PIN) * 1.0;
+    MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / 1024.0 * 100.0;
+    if (millis() - t0 > MAX_MS_PER_REV) return false;
+  } while (MagneticStrength > (MinVal + 1));
+  return true;
+}
+
+// Returns the run time in ms, or -1 if the pump stalled (no revolution
+// counted within MAX_MS_PER_REV) and was stopped early.
 long SpinMe(int SpinTimes, bool countVolume = false){
       unsigned long StartTime;
       StartTime = millis();
@@ -1734,6 +1808,8 @@ long SpinMe(int SpinTimes, bool countVolume = false){
       digitalWrite(PUMP_FWD_PIN, HIGH);
       digitalWrite(SWA, HIGH);
       delay(250);
+      unsigned long lastRevTime = millis();
+      bool stalled = false;
       while (SpinCounter < SpinTimes){
         MagneticStrength = analogRead(HALL_SENSOR_PIN)*1.0;
         MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / (1024)*100;
@@ -1743,20 +1819,22 @@ long SpinMe(int SpinTimes, bool countVolume = false){
           Serial.print(SpinCounter);
           Serial.print(": ");
           Serial.println(MagneticStrength);
-        
-          do{
-            MagneticStrength = analogRead(HALL_SENSOR_PIN);
-            MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / (1024)*100;
-          }while(MagneticStrength > (MinVal+1));
-        
+
+          if (!waitForMagnetToPass()) { stalled = true; break; }
+          lastRevTime = millis();
         }
-        
+        if (millis() - lastRevTime > MAX_MS_PER_REV) { stalled = true; break; }
+
         delay(1);
       }
       digitalWrite(PUMP_FWD_PIN, LOW);
       digitalWrite(SWA, LOW);
 
       SpinCounter = 0;
+      if (stalled) {
+        Serial.println(F("SpinMe: pump stalled"));
+        return -1;
+      }
       return (millis() - StartTime);
     }
     long SpinMeRev(int SpinTimes){
@@ -1766,6 +1844,8 @@ long SpinMe(int SpinTimes, bool countVolume = false){
       digitalWrite(PUMP_REV_PIN, HIGH);
       digitalWrite(SWA, HIGH);
       delay(50);
+      unsigned long lastRevTime = millis();
+      bool stalled = false;
       while (SpinCounter < SpinTimes){
         MagneticStrength = analogRead(HALL_SENSOR_PIN)*1.0;
         MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / (1024)*100;
@@ -1783,20 +1863,22 @@ long SpinMe(int SpinTimes, bool countVolume = false){
           Serial.print(SpinCounter);
           Serial.print(": ");
           Serial.println(MagneticStrength);
-        
-          do{
-            MagneticStrength = analogRead(HALL_SENSOR_PIN);
-            MagneticStrength = sqrt((MagneticStrength - 512.0) * (MagneticStrength - 512.0)) / (1024)*100;
-          }while(MagneticStrength > (MinVal+1));
-        
+
+          if (!waitForMagnetToPass()) { stalled = true; break; }
+          lastRevTime = millis();
         }
-        
+        if (millis() - lastRevTime > MAX_MS_PER_REV) { stalled = true; break; }
+
         delay(1);
       }
       digitalWrite(PUMP_REV_PIN, LOW);
       digitalWrite(SWA, LOW);
 
       SpinCounter = 0;
+      if (stalled) {
+        Serial.println(F("SpinMeRev: pump stalled"));
+        return -1;
+      }
       return (millis() - StartTime);
     }
 
@@ -2052,7 +2134,7 @@ void storeCBCresponse() {
 }
 
 void CSQread() {
-  uint8_t csq;
+  uint8_t csq = 99;  // 99 = unknown, used if the modem doesn't answer
   getRSSI(&csq);
   memset(CSQ, '\0', sizeof(CSQ));
   sprintf(CSQ, "%u",  (unsigned)csq);
@@ -2073,10 +2155,10 @@ bool pullNetTime() {
   }
 
   int16_t tz4;
-  ret = sscanf(p, "%s \"%d/%d/%d,%d:%d:%d%d", response, &g_datetime.yr,
+  ret = sscanf(p, "%*s \"%d/%d/%d,%d:%d:%d%d", &g_datetime.yr,
          &g_datetime.mt, &g_datetime.dy, &g_datetime.hr, &g_datetime.mn,
          &g_datetime.sc, &tz4);
-  if(ret == 8){//number of matches)
+  if(ret == 7){//number of matches (the skipped %*s isn't counted)
     /* fix timezone offset to UTC */
     uint32_t y2ksec;
     datetime2y2k(&g_datetime, tz4, &y2ksec);
@@ -2169,6 +2251,7 @@ bool waitForHttpAction(uint32_t timeout_ms) {
   unsigned long t0 = millis();
   char urc[96] = {0};
   uint8_t idx = 0;
+  lastHttpCode = 0;
 
   while (millis() - t0 < timeout_ms) {
     if (simCom.available()) {
@@ -2191,6 +2274,7 @@ bool waitForHttpAction(uint32_t timeout_ms) {
         if (matched == 3 && line_complete) {
           Serial.print(F("URC +HTTPACTION code="));
           Serial.println(code);
+          lastHttpCode = code;
           return (code == 200);
         }
       }
@@ -2198,6 +2282,13 @@ bool waitForHttpAction(uint32_t timeout_ms) {
       // Bail early on a hard ERROR
       if (strstr(urc, "\r\nERROR\r\n") != NULL) {
         Serial.println(F("URC saw ERROR"));
+        return false;
+      }
+
+      // Bail early if the bearer dropped; no reply will come
+      if (strstr(urc, "DEACT") != NULL) {
+        Serial.println(F("URC saw bearer DEACT"));
+        bearerDropped = true;
         return false;
       }
 
@@ -2236,6 +2327,12 @@ void setup(){
   netUnreg();
   serialEnd();
   tryPowerOffSimCom();
+
+  if (revolutions < 0) {
+    Serial.println(F("CALIBRATION FAILED. Sleeping until battery changed. "));
+    sendAlertStandalone("200"); // Water never reached the XKC sensor
+    while (true) deepSleepSecs(8);
+  }
 }
 void netUnreg() { sendATcmd(F("AT+CFUN=0"), "OK", 1000); }
 
@@ -2352,7 +2449,7 @@ void loop() {
   if (!web_ok) {
     Serial.println(F("retrieveFromWeb failed — sleeping xdelay and retrying"));
     uint16_t sleep_secs = xdelay;
-    if (sleep_secs < 30) sleep_secs = 30;
+    if (sleep_secs < MIN_XDELAY_SECS) sleep_secs = MIN_XDELAY_SECS;
     deepSleepSecs(sleep_secs);           // fall back to whatever xdelay currently holds
     return;
   }
@@ -2365,16 +2462,22 @@ void loop() {
   // xdelay now holds the interval from the server. Convert to ms once.
   unsigned long interval_ms = (unsigned long)xdelay * 1000UL;
 
-  // ---------- If server says stop, just idle ----------
-  if (!state) {
-    Serial.println(F("System is idle (state=0)! "));
+  // Sample size in pump revolutions. 0 or less means there is nothing to pump.
+  int revs = (ml_per_rev > 0.0f) ? (int) lround(ml_per_sample / ml_per_rev) : 0;
+
+  // ---------- If server says stop, or there is nothing to pump, just idle ----------
+  if (!state || revs <= 0) {
+    if (!state) Serial.println(F("System is idle (state=0)! "));
+    else Serial.println(F("ml_per_sample is 0 - not pumping"));
     stopAllHardware();
 
+    // Always sleep a little, so a tiny or 0 xdelay can't keep the
+    // modem checking the server back to back and drain the battery.
     unsigned long elapsed_ms = millis() - checkStart;
-    if (elapsed_ms < interval_ms) {
-      unsigned long remaining_sec = (interval_ms - elapsed_ms) / 1000;
-      if (remaining_sec > 0) deepSleepSecs(remaining_sec);
-    }
+    unsigned long remaining_sec = 0;
+    if (elapsed_ms < interval_ms) remaining_sec = (interval_ms - elapsed_ms) / 1000;
+    if (remaining_sec < MIN_XDELAY_SECS) remaining_sec = MIN_XDELAY_SECS;
+    deepSleepSecs(remaining_sec);
     return;
   }
 
@@ -2402,8 +2505,13 @@ void loop() {
 
   if (cycle_ok) {
     xDelay(5000);
-    int revs = (int) lround(ml_per_sample / ml_per_rev);
-    SpinMe(revs, true);
+    long spun = SpinMe(revs, true);
+    currentMLPending = true;
+    if (spun < 0) {
+      Serial.println(F("PUMP STALLED. Sleeping until battery changed. "));
+      sendAlertStandalone("300"); // Pump stalled
+      while (true) deepSleepSecs(8);
+    }
     xDelay(5000);
     SpinMeRev(2 * revolutions);
     i++;

@@ -193,7 +193,7 @@ The device reads its operating parameters from `http://www.bosl.com.au/IoT/<SITE
 | Key | Type | Description |
 |-----|------|-------------|
 | `state` | `0` or `1` | `0` = idle (sleep), `1` = active (sample) |
-| `ml_per_sample` | float | Volume per sub-cycle |
+| `ml_per_sample` | float | Volume per sub-cycle (`0` = don't pump; the device idles like `state = 0`) |
 | `ml_per_rev` | float | Pump calibration |
 | `cycle` | int | Number of sub-cycles |
 | `totalTargetVolume` | float | Total target volume (mL) |
@@ -204,7 +204,8 @@ The device reads its operating parameters from `http://www.bosl.com.au/IoT/<SITE
 | Code | Meaning |
 |------|---------|
 | `0` | Heartbeat / normal status |
-| `200` | Rinse failure — pump blocked or XKC didn't trigger |
+| `200` | Rinse or calibration failure — pump blocked or XKC didn't trigger |
+| `300` | Pump stalled — no revolution counted for `MAX_MS_PER_REV` while sampling |
 | `500` | ml_per_sample read failure |
 | `1000` | Target volume reached — device entering permanent sleep |
 
@@ -213,6 +214,8 @@ The device reads its operating parameters from `http://www.bosl.com.au/IoT/<SITE
 The device enters **permanent deep sleep** (only a power cycle / battery change can recover) when:
 - The total target volume has been reached (`currentML ≥ totalTargetVolume`)
 - All rinse retries are exhausted (pump blockage)
+- Calibration at power-on couldn't fill the tube within `CALIBRATION_TIMEOUT_MS`
+- The pump stalled while pumping a sample
 
 ---
 
