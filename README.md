@@ -47,10 +47,10 @@ The system is designed for **unattended, long-duration field deployments** where
 
 | Component | Role | Pin(s) |
 |-----------|------|--------|
-| **Arduino Mega 2560** (or compatible AVR board) | Main controller | — |
-| **Peristaltic Pump** + motor driver | Water sampling | `D2` (REV), `D3` (FWD), `D13` (PWM speed), `A9` (SWA enable) |
-| **Hall-Effect Sensor** | Revolution counting for volume measurement | `A9` |
-| **XKC-Y25-T12V** non-contact liquid sensor | Water-level detection in sample vessel | `D4` |
+| **BoSL Board rev 0.5.8** | Main controller | — |
+| **Peristaltic Pump** + motor driver | Water sampling | `D2` (REV), `D3` (FWD), `D13` (PWM speed) |
+| **Hall-Effect Sensor** | Revolution counting for volume measurement | `A9` (signal), powered from `SWA 3V3` |
+| **XKC-Y26A-NPN** non-contact liquid sensor | Water-level detection in sample vessel | `D4` |
 | **SIM7000** LTE CAT-M1 module | Cellular data (Hologram SIM) | `TX1/RX1`, `D38` (PWRKEY), `D40` (RESET), `D45` (STATUS), `D25` (BUF_EN) |
 | **MCP7940** RTC | Timekeeping during deep sleep | I²C |
 | **Hologram SIM card** | Cellular connectivity (APN: `hologram`) | — |
@@ -61,7 +61,7 @@ The system is designed for **unattended, long-duration field deployments** where
 PUMP_FWD_PIN    = D3      // Pump forward drive
 PUMP_REV_PIN    = D2      // Pump reverse drive
 SPEED           = D13     // PWM motor speed
-SWA             = A13     // Motor driver enable
+SWA             = 67      // Switches the board's SWA 3V3 supply (Hall sensor power), on while the pump runs
 XKC_SENSOR_PIN  = D4      // Liquid-level sensor
 HALL_SENSOR_PIN = A9      // Hall-effect pump rotation
 PWRKEY          = D38     // SIM7000 power key
@@ -162,14 +162,14 @@ All configurable parameters are `#define` constants at the top of `esky_sampler_
 ### Prerequisites
 
 - [Arduino IDE](https://www.arduino.cc/en/software) 1.8+ or Arduino CLI
-- Board package: **Arduino AVR Boards** (Mega 2560)
+- Board package: **BoSL Boards AVR B**, from the boards manager URL `https://monash-bosl.github.io/BoSL-IDE-Core/package_bosl.com.au_index.json`
 - Libraries:
   - [`MCP7940`](https://github.com/Zanduino/MCP7940) — RTC driver
 
 ### Upload
 
 1. Open `esky_sampler_me.ino` in the Arduino IDE
-2. Select **Board → Arduino Mega 2560**
+2. Select **Board → BoSL Board 0.5.x**
 3. Edit the `#define` constants for your deployment (APN, site IDs, pump calibration)
 4. Upload to the board
 
