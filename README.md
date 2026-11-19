@@ -89,6 +89,7 @@ RTC_INTERRUPT   = D7      // MCP7940 alarm (future use)
 │                        └─ ReadXDelay()        └──────────────┘  │
 │  4. If state == 0 → sleep for xdelay seconds                    │
 │  5. If state == 1 → run sampling cycle:                         │
+│     0. First sample since power-on only: calibrate the pump     │
 │     a. Reverse purge (2× revolutions)                           │
 │     b. Triple rinse with retry logic                            │
 │     c. Forward pump (ml_per_sample / ml_per_rev revolutions)    │
@@ -104,11 +105,18 @@ RTC_INTERRUPT   = D7      // MCP7940 alarm (future use)
 
 1. Disable watchdog
 2. Initialise all hardware pins
-3. Power on SIM7000 → register on network → open data bearer
-4. **Calibrate pump sensor** — `GetMinsMaxs()` spins the pump to measure Hall-effect min/max thresholds
-5. **Calibrate revolutions** — `NoOfRevolutions()` counts revs until XKC triggers to establish the tube-fill baseline
-6. Shut down modem to conserve power
-7. Enter `loop()`
+3. Make sure the SIM7000 is off (it can be on at boot)
+4. Enter `loop()`
+
+### Pump Calibration (first sample only)
+
+The pump is calibrated the first time the server asks for a sample after power-on, not in `setup()`. Calibration leaves water in the tube up to the XKC sensor, so doing it at power-on would leave the tube full until the first sample. It runs once per power-on:
+
+1. **Calibrate pump sensor** — `GetMinsMaxs()` spins the pump in reverse to measure Hall-effect min/max thresholds
+2. **Calibrate revolutions** — `NoOfRevolutions()` counts revs until XKC triggers to establish the tube-fill baseline
+3. The sampling cycle starts straight away, and its first reverse purge empties the tube
+
+If calibration fails, the device sends alert `900` and sleeps until it is power-cycled.
 
 ---
 
@@ -177,10 +185,12 @@ All configurable parameters are `#define` constants at the top of `esky_sampler_
 
 On first power-on, the firmware will:
 
-1. Calibrate the Hall-effect sensor thresholds (~2 seconds of spinning)
-2. Calibrate the tube-fill revolution count (pumps until XKC triggers)
-3. Attempt to register on the cellular network
-4. Begin the main sampling loop
+1. Register on the cellular network and read its settings from the server
+2. Idle until the server asks for a sample (`state = 1` and `ml_per_sample > 0`)
+3. Before that first sample, calibrate the Hall-effect sensor thresholds (about 2 minutes of reverse spinning) and the tube-fill revolution count (pumps until XKC triggers)
+4. Run the first sampling cycle straight after calibration
+
+The intake must be in water when the first sample is due, not just at power-on.
 
 ---
 
@@ -204,9 +214,10 @@ The device reads its operating parameters from `http://www.bosl.com.au/IoT/<SITE
 | Code | Meaning |
 |------|---------|
 | `0` | Heartbeat / normal status |
-| `200` | Rinse or calibration failure — pump blocked or XKC didn't trigger |
+| `200` | Rinse failure — water didn't reach the XKC after all rinse retries, or the pump stalled while rinsing |
 | `300` | Pump stalled — no revolution counted for `MAX_MS_PER_REV` while sampling |
 | `500` | ml_per_sample read failure |
+| `900` | Calibration failure before the first sample — pump stalled for `MAX_MS_PER_REV`, or water didn't reach the XKC within `CALIBRATION_TIMEOUT_MS` |
 | `1000` | Target volume reached — device entering permanent sleep |
 
 ### Terminal States
@@ -214,7 +225,7 @@ The device reads its operating parameters from `http://www.bosl.com.au/IoT/<SITE
 The device enters **permanent deep sleep** (only a power cycle / battery change can recover) when:
 - The total target volume has been reached (`currentML ≥ totalTargetVolume`)
 - All rinse retries are exhausted (pump blockage)
-- Calibration at power-on couldn't fill the tube within `CALIBRATION_TIMEOUT_MS`
+- Calibration before the first sample failed (alert `900`)
 - The pump stalled while pumping a sample
 
 ---

@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="850" viewBox="0 0 1260 850">
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #1a1a1a; }
+      .tl { font-size: 12px; fill: #f2eaf7; text-anchor: middle; font-weight: 700; }
+      .tls { font-size: 10.5px; fill: #f2eaf7; text-anchor: middle; font-weight: 700; }
+      .tll { font-size: 12px; fill: #f2eaf7; font-weight: 700; }
+      .use { font-size: 14px; fill: #ffd84d; text-anchor: middle; font-weight: 700; }
+      .usel { font-size: 14px; fill: #ffd84d; font-weight: 700; }
+      .grp { font-size: 11px; fill: #ffd84d; text-anchor: middle; font-weight: 700; }
+      .h { font-weight: 700; font-size: 16px; }
+      .s { font-size: 13px; fill: #444; }
+      .n { font-size: 13.5px; fill: #333; }
+      .pin { font-size: 11px; fill: #fff; font-weight: 700; }
+      .halo { stroke: #fff; stroke-width: 9; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .w { stroke-width: 4.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .blk { fill: #1d1d1d; }
+      .scr { fill: #d4d4d4; stroke: #7a7a7a; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="1260" height="850" fill="#fff"/>
+
+  <!-- ============ BoSL board rev 0.5.8 ============ -->
+  <rect x="380" y="200" width="680" height="460" rx="22" fill="#6a2c91" stroke="#4a1f66" stroke-width="3"/>
+  <circle cx="470" cy="556" r="14" fill="#e8d9a8"/><circle cx="470" cy="556" r="7" fill="#6a2c91"/>
+  <circle cx="1010" cy="470" r="14" fill="#e8d9a8"/><circle cx="1010" cy="470" r="7" fill="#6a2c91"/>
+  <rect x="400" y="210" width="44" height="15" rx="7" fill="#cfcfcf" stroke="#999"/>
+  <text x="422" y="241" class="tls">USB</text>
+  <rect x="880" y="300" width="90" height="54" rx="4" fill="#c9c9c9" stroke="#888"/>
+  <text x="925" y="332" text-anchor="middle" style="font-size:12px;fill:#333">SIM</text>
+  <circle cx="650" cy="425" r="32" fill="none" stroke="#fff" stroke-width="9"/>
+  <line x1="626" y1="449" x2="674" y2="401" stroke="#6a2c91" stroke-width="7"/>
+  <text x="770" y="442" text-anchor="middle" style="font-size:46px;font-weight:700;fill:#fff;letter-spacing:2px">BoSL</text>
+  <text x="900" y="515" text-anchor="middle" style="font-size:14px;fill:#fff">BoSL Board rev 0.5.8</text>
+
+  <rect x="990" y="214" width="28" height="28" fill="#d4a017" stroke="#9c7410" stroke-width="2"/>
+  <line x1="1018" y1="228" x2="1062" y2="186" stroke="#222" stroke-width="11" stroke-linecap="round"/>
+  <text x="1004" y="260" class="tls">LTE</text>
+
+  <rect x="1016" y="560" width="40" height="70" rx="4" fill="#111"/>
+  <circle cx="1036" cy="595" r="8" fill="#555"/>
+  <text x="1036" y="552" class="tls">DC jack</text>
+
+  <!-- top blocks -->
+  <rect x="470" y="214" width="256" height="40" rx="3" class="blk"/>
+  <g class="scr">
+    <circle cx="486" cy="234" r="11"/><circle cx="518" cy="234" r="11"/><circle cx="550" cy="234" r="11"/><circle cx="582" cy="234" r="11"/>
+    <circle cx="614" cy="234" r="11"/><circle cx="646" cy="234" r="11"/><circle cx="678" cy="234" r="11"/><circle cx="710" cy="234" r="11"/>
+  </g>
+  <text x="486" y="272" class="tl">D5</text><text x="518" y="273" class="use">D4</text><text x="550" y="273" class="use">D3</text><text x="582" y="273" class="use">D2</text>
+  <text x="614" y="272" class="tl">CS</text><text x="646" y="272" class="tls">MOSI</text><text x="678" y="272" class="tls">MISO</text><text x="710" y="272" class="tls">SCLK</text>
+  <rect x="742" y="214" width="128" height="40" rx="3" class="blk"/>
+  <g class="scr"><circle cx="758" cy="234" r="11"/><circle cx="790" cy="234" r="11"/><circle cx="822" cy="234" r="11"/><circle cx="854" cy="234" r="11"/></g>
+  <text x="758" y="272" class="tl">3V3</text><text x="790" y="273" class="use">GND</text><text x="822" y="272" class="tl">3V3</text><text x="854" y="272" class="tl">GND</text>
+
+  <!-- left blocks -->
+  <rect x="390" y="296" width="40" height="168" rx="3" class="blk"/>
+  <g class="scr"><circle cx="410" cy="310" r="10"/><circle cx="410" cy="338" r="10"/><circle cx="410" cy="366" r="10"/><circle cx="410" cy="394" r="10"/><circle cx="410" cy="422" r="10"/><circle cx="410" cy="450" r="10"/></g>
+  <text x="438" y="314" class="tll">A0</text><text x="438" y="342" class="tll">A1</text><text x="438" y="370" class="tll">A2</text><text x="438" y="398" class="tll">A3</text><text x="438" y="426" class="tll">A8</text><text x="438" y="455" class="usel">A9</text>
+  <rect x="390" y="476" width="40" height="168" rx="3" class="blk"/>
+  <g class="scr"><circle cx="410" cy="490" r="10"/><circle cx="410" cy="518" r="10"/><circle cx="410" cy="546" r="10"/><circle cx="410" cy="574" r="10"/><circle cx="410" cy="602" r="10"/><circle cx="410" cy="630" r="10"/></g>
+  <text x="438" y="494" class="tll">A10</text><text x="438" y="522" class="tll">A11</text><text x="438" y="550" class="tll">A12</text><text x="438" y="578" class="tll">A13</text><text x="438" y="606" class="tll">A14</text><text x="438" y="634" class="tll">A15</text>
+
+  <!-- bottom blocks -->
+  <rect x="470" y="606" width="256" height="40" rx="3" class="blk"/>
+  <g class="scr">
+    <circle cx="486" cy="626" r="11"/><circle cx="518" cy="626" r="11"/><circle cx="550" cy="626" r="11"/><circle cx="582" cy="626" r="11"/>
+    <circle cx="614" cy="626" r="11"/><circle cx="646" cy="626" r="11"/><circle cx="678" cy="626" r="11"/><circle cx="710" cy="626" r="11"/>
+  </g>
+  <text x="486" y="598" class="tl">SCL</text><text x="518" y="598" class="tl">SDA</text><text x="550" y="599" class="use">GND</text><text x="582" y="599" class="use">3V3</text>
+  <text x="614" y="599" class="use">D13</text><text x="646" y="598" class="tl">D14</text><text x="678" y="598" class="tls">VBAT</text><text x="710" y="598" class="tls">VBAT</text>
+  <text x="582" y="581" class="grp">SWA</text><text x="678" y="581" class="grp">SW</text>
+
+  <rect x="742" y="606" width="256" height="40" rx="3" class="blk"/>
+  <g class="scr">
+    <circle cx="758" cy="626" r="11"/><circle cx="790" cy="626" r="11"/><circle cx="822" cy="626" r="11"/><circle cx="854" cy="626" r="11"/>
+    <circle cx="886" cy="626" r="11"/><circle cx="918" cy="626" r="11"/><circle cx="950" cy="626" r="11"/><circle cx="982" cy="626" r="11"/>
+  </g>
+  <text x="758" y="598" class="tl">RX2</text><text x="790" y="598" class="tl">TX2</text><text x="822" y="598" class="tl">GND</text><text x="854" y="598" class="tl">3V3</text>
+  <text x="886" y="598" class="tl">RX3</text><text x="918" y="598" class="tl">TX3</text><text x="950" y="598" class="tl">GND</text><text x="982" y="598" class="tl">3V3</text>
+  <text x="854" y="581" class="grp">SWB</text><text x="982" y="581" class="grp">SWC</text>
+
+  <!-- ============ L298N ============ -->
+  <rect x="470" y="30" width="390" height="110" rx="6" fill="#d7263d"/>
+  <rect x="472" y="44" width="22" height="82" rx="2" fill="#1b4fd1"/>
+  <circle cx="483" cy="62" r="7" class="scr"/><circle cx="483" cy="108" r="7" class="scr"/>
+  <text x="500" y="66" class="pin">OUT1</text><text x="500" y="112" class="pin">OUT2</text>
+  <rect x="640" y="42" width="60" height="86" fill="#1f1f1f"/>
+  <g stroke="#555" stroke-width="2"><line x1="648" y1="42" x2="648" y2="128"/><line x1="660" y1="42" x2="660" y2="128"/><line x1="672" y1="42" x2="672" y2="128"/><line x1="684" y1="42" x2="684" y2="128"/><line x1="696" y1="42" x2="696" y2="128"/></g>
+  <rect x="546" y="128" width="8" height="12" fill="#111"/><rect x="578" y="128" width="8" height="12" fill="#111"/>
+  <text x="550" y="122" class="pin" text-anchor="middle">IN1</text><text x="582" y="122" class="pin" text-anchor="middle">IN2</text>
+  <text x="765" y="78" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:22px">L298N</text>
+  <text x="765" y="98" text-anchor="middle" style="fill:#fff;font-size:13px">motor driver</text>
+  <rect x="850" y="55" width="10" height="10" fill="#111"/>
+  <text x="842" y="64" class="pin" text-anchor="end">ENA</text>
+  <rect x="836" y="74" width="24" height="50" rx="2" fill="#1b4fd1"/>
+  <circle cx="848" cy="85" r="6.5" class="scr"/><circle cx="848" cy="110" r="6.5" class="scr"/>
+  <text x="830" y="89" class="pin" text-anchor="end">+12V</text><text x="830" y="114" class="pin" text-anchor="end">GND</text>
+
+  <!-- ============ pump ============ -->
+  <rect x="240" y="40" width="84" height="84" rx="16" fill="#a9cde8" stroke="#5a8db5" stroke-width="2"/>
+  <circle cx="282" cy="82" r="22" fill="#e9f3fa" stroke="#5a8db5" stroke-width="2"/>
+  <circle cx="282" cy="82" r="5" fill="#5a8db5"/>
+  <rect x="324" y="50" width="124" height="64" rx="12" fill="#cfd4d9" stroke="#8a9099" stroke-width="2"/>
+  <text x="386" y="89" text-anchor="middle" style="font-weight:700;font-size:18px;fill:#555">M</text>
+  <text x="344" y="160" class="h" text-anchor="middle">Peristaltic pump</text>
+
+  <!-- ============ XKC sensor ============ -->
+  <text x="30" y="198" class="h">XKC-Y26A-NPN</text>
+  <text x="30" y="216" class="s">on the bottle inlet tube</text>
+  <rect x="178" y="226" width="16" height="112" fill="#e8f1f8" stroke="#b8c7d3" stroke-width="1.5"/>
+  <rect x="100" y="240" width="110" height="48" rx="6" fill="#fff" stroke="#888" stroke-width="2"/>
+  <circle cx="118" cy="254" r="4" fill="#d62828"/>
+
+  <!-- ============ Hall sensor ============ -->
+  <text x="30" y="470" class="h">Hall sensor (SS49E)</text>
+  <circle cx="62" cy="541" r="12" fill="#d62828"/><path d="M50,541 A12,12 0 0 0 74,541 Z" fill="#1f6fd1"/>
+  <rect x="88" y="518" width="46" height="46" rx="8" fill="#222"/>
+  <text x="111" y="546" text-anchor="middle" style="fill:#fff;font-size:11px;font-weight:700">49E</text>
+  <g stroke="#888" stroke-width="2.5" fill="none"><path d="M134,532 L230,512"/><path d="M134,541 L230,542"/><path d="M134,550 L230,572"/></g>
+  <text x="238" y="506" style="font-size:12px;fill:#333;font-weight:700">OUT</text>
+  <text x="238" y="536" style="font-size:12px;fill:#333;font-weight:700">GND</text>
+  <text x="238" y="566" style="font-size:12px;fill:#333;font-weight:700">VCC</text>
+  <text x="30" y="610" class="s">in the pump housing,</text>
+  <text x="30" y="626" class="s">facing the shaft magnet</text>
+
+  <!-- ============ battery and buck converter ============ -->
+  <rect x="1080" y="380" width="150" height="140" rx="6" fill="#222"/>
+  <circle cx="1115" cy="418" r="20" fill="#1e63d6"/><circle cx="1115" cy="418" r="12" fill="#d33a2c"/>
+  <circle cx="1195" cy="418" r="20" fill="#1e63d6"/><circle cx="1195" cy="418" r="12" fill="#d33a2c"/>
+  <circle cx="1155" cy="452" r="20" fill="#1e63d6"/><circle cx="1155" cy="452" r="12" fill="#d33a2c"/>
+  <text x="1155" y="495" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:14px">3 × Li-ion</text>
+  <text x="1155" y="511" text-anchor="middle" style="fill:#fff;font-size:12px">≈ 11.1 V</text>
+
+  <rect x="1080" y="560" width="150" height="80" rx="5" fill="#1f6fd1"/>
+  <rect x="1094" y="576" width="34" height="34" rx="4" fill="#9a9a9a"/>
+  <text x="1178" y="594" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:16px">Buck</text>
+  <text x="1178" y="613" text-anchor="middle" style="fill:#fff;font-size:13px">→ 3.3 V</text>
+
+  <!-- ============ wires (white halo, then colour) ============ -->
+  <g class="halo">
+    <path d="M483,62 H448"/><path d="M483,108 H448"/>
+    <path d="M550,234 V134"/><path d="M582,234 V134"/>
+    <path d="M518,234 V175 H270 V264 H212"/>
+    <path d="M790,234 V160 H880 V110"/>
+    <path d="M614,626 V740 H1240 V60 H855"/>
+    <path d="M410,450 H300 V512 H230"/>
+    <path d="M550,626 V690 H330 V542 H230"/>
+    <path d="M582,626 V710 H310 V572 H230"/>
+    <path d="M1110,380 V85 H848"/>
+    <path d="M1090,380 V110 H848"/>
+    <path d="M1120,520 V560"/><path d="M1160,520 V560"/>
+    <path d="M112,288 V352"/><path d="M204,288 V352"/>
+  </g>
+  <path class="w" stroke="#8a8a8a" d="M483,62 H448"/>
+  <path class="w" stroke="#8a8a8a" d="M483,108 H448"/>
+  <path class="w" stroke="#7a4a21" d="M550,234 V134"/>
+  <path class="w" stroke="#1f5fd1" d="M582,234 V134"/>
+  <path class="w" stroke="#f0b400" d="M518,234 V175 H270 V264 H212"/>
+  <path class="w" stroke="#1a1a1a" d="M790,234 V160 H880 V110"/>
+  <path class="w" stroke="#f07f13" d="M614,626 V740 H1240 V60 H855"/>
+  <path class="w" stroke="#f0b400" d="M410,450 H300 V512 H230"/>
+  <path class="w" stroke="#1a1a1a" d="M550,626 V690 H330 V542 H230"/>
+  <path class="w" stroke="#e02020" d="M582,626 V710 H310 V572 H230"/>
+  <path class="w" stroke="#e02020" d="M1110,380 V85 H848"/>
+  <path class="w" stroke="#1a1a1a" d="M1090,380 V110 H848"/>
+  <circle cx="880" cy="110" r="6" fill="#1a1a1a"/>
+  <path class="w" stroke="#e02020" d="M1120,520 V560"/>
+  <path class="w" stroke="#1a1a1a" d="M1160,520 V560"/>
+  <path class="w" stroke="#7a4a21" d="M112,288 V352"/>
+  <path class="w" stroke="#1f5fd1" d="M204,288 V352"/>
+  <path d="M1080,595 H1056" fill="none" stroke="#222" stroke-width="10" stroke-linecap="round"/>
+
+  <text x="112" y="370" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#c62828">battery +</text>
+  <text x="112" y="386" text-anchor="middle" style="font-size:11.5px;fill:#7a4a21">(brown)</text>
+  <text x="204" y="370" text-anchor="middle" style="font-size:13px;font-weight:700;fill:#1a1a1a">GND</text>
+  <text x="204" y="386" text-anchor="middle" style="font-size:11.5px;fill:#1f5fd1">(blue)</text>
+
+  <!-- notes -->
+  <text x="30" y="682" class="h" style="font-size:15px">Notes</text>
+  <text x="30" y="704" class="n">SWA 3V3 is only on while</text>
+  <text x="30" y="721" class="n">the pump runs.</text>
+  <text x="30" y="743" class="n">The DC jack takes 4.5 V max.</text>
+  <text x="30" y="765" class="n">All GNDs are common.</text>
+  <text x="30" y="787" class="n">XKC black M wire: output mode.</text>
+
+  <!-- wire key -->
+  <text x="400" y="764" class="h" style="font-size:15px">Wires (colours as built)</text>
+  <g class="n">
+    <line x1="400" y1="783" x2="430" y2="783" stroke="#7a4a21" stroke-width="5"/><text x="440" y="788">D3 → IN1 (pump forward)</text>
+    <line x1="400" y1="806" x2="430" y2="806" stroke="#1f5fd1" stroke-width="5"/><text x="440" y="811">D2 → IN2 (pump reverse)</text>
+    <line x1="400" y1="829" x2="430" y2="829" stroke="#f07f13" stroke-width="5"/><text x="440" y="834">D13 → ENA (speed, PWM)</text>
+    <line x1="760" y1="783" x2="790" y2="783" stroke="#f0b400" stroke-width="5"/><text x="800" y="788">D4 ← XKC OUT,  A9 ← Hall OUT</text>
+    <line x1="760" y1="806" x2="790" y2="806" stroke="#e02020" stroke-width="5"/><text x="800" y="811">SWA 3V3 → Hall VCC,  battery +</text>
+    <line x1="760" y1="829" x2="790" y2="829" stroke="#1a1a1a" stroke-width="5"/><text x="800" y="834">GND</text>
+  </g>
+</svg>

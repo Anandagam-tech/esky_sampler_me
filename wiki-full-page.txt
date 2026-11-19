@@ -1,0 +1,278 @@
+=The Hemoflow (HF) Sampler=
+[[File:Concept.png|thumb|500px|right|the schematic drawing of Hemoflow Sampler for surface water sampling]]
+
+The Hemoflow (HF, also known as the Dead End Ultrafiltration) sampler is a large-volume sampling technique that filter the water, capture the pollutants in its cartridge, and release the clean water back to the environment. Once the filtration is completed, the captured pollutant loads are then determined by backwashing elution solution through the cartridge and store in a sample bottle, which is followed by chemical and microbiological assays. The method was originally developed for recovering microbes and viruses from potable water, but it has also been used on riverine flows with variable turbidity levels. The DEUF approach shows the following key advantages for water pollution indicator monitoring: (1) it can filter and concentrate more than hundreds of litres of water, so with a pre-determined flow rate, the sampling process could capture all flows in a day; (2) when the site has very short discharge pulses (potentially highly polluted) with a large volume of baseflow (low pollution level), the DEUF with large-volume filtration could still concentrate sufficient amount of particles or microbes; and (3) the field real-time pollution concentration forms as part of the lab assay processes, which reduce the amount of work and labour required for sample analyses.<br>
+
+Asahi Kasei REXEED 25S (polysulfone, 2.5 m2 filter area and ~30 kDa pore size − Asahi KASEI (2018)) was used because previous studies found it to be the best performing ultrafilter for turbid samples. Furthermore, compared to other available DEUF, the REXEED 25S has the largest total filter area, which makes it more suitable for stormwater and wastewater due to their potential higher turbidity levels than groundwater and drinking water where the DEUF was conventionally used for. <br>
+
+In order to achieve the large-volume sampling in-situ, the HF cartridge and a small peristaltic pumping unit are included in a portable sampler kit, together with our [[BoSL Board v0.3|BoSL board]], [[BoSL Probe No1|a low-cost water depth, temperature and electrical conductivity (EC) sensor]], and a digital flow meter (USN-HS06PA-1, measuring range: 0.1−1.5 L/min). By integrating the low-cost sensor and flow meter into this HF sampler design, we make the sampling processes smarter:
+# the pumping process can be automatically turned on and off based on the sensor's readings (i.e., only pump when water is detected)
+# the sampling process could be upgraded to flow-based if the flow rate can be estimated
+# when the flowmeter detects low flow rates, stop the sampling process to avoid air pressure build-up inside the cartridge
+# real-time data communication to record the start and stop time, and the sampling volume
+
+== How to quantify the pollution level from the HF ==
+After the water is filtered through the hemoflow, targeted pollutants, including sediments and microbes, will be captured inside the HF cartridge. In order to successfully quantify the loads and concentrations, the captured pollutants need to be backflushed from the cartridge into a sample bottle for further analysis. This backwashing process is described in the figure below. The HF will be re-positioned vertically on a bench (blue outflow port facing up and orange inflow port facing down) and held by the utility clamp with a ring stand. A peristaltic pump with 10mm silicon tubing and a high pumping rate (5-6 L/min) was utilised to backwash the pollutants out of the HF. For the elution solution, 0.05% Tween 80 and 0.001% Y-30 Antifoam are selected. The 0.01 M phosphate-buffered saline (PBS) is not recommended since we will always elute the sample straight after the sample collection, and the high phosphorus level in the PBS will affect the quantification of TP levels from the water sample. Based on our lab test results, the backwashing process should be undertaken by switching the port between the side cap and the top cap on the outflow side (orange cap), each time with a flush of 100mL elution solution. In total, only 1L of the elution solution is required.
+
+[[File:Filtering.png|400px|Schematics of the DEUF setup for backwashing process to elute the concentrated pollutants into a sample bottle for further processing]]
+
+The figure below shows the recovery efficiency of different targeted pollutants when the proposed backwashing approach is used. The results indicate that the HF can reliably recover 65% to 105% of TSS and 90% to 110% of E. coli from urban stormwater. For heavy metals that are highly associated with particles, including aluminium, iron, and lead, the HF also achieves sound recoveries between 45% and 75%. For other pollutants, including nutrients (TP and TN) and highly dissolved heavy metals (Cr, Cu, Mn, Ni, and Zn), the HF recovers less than 40% of the total pollutant load. The recovery efficiency highly depends on the dissolved-particulate proportion of the source water. In conclusion, the HF approach works very well for recovering particulate pollutants, and should not be considered as the approach for detecting highly dissolved pollutants.
+
+[[File:Recovery efficiency.png|450px]]
+== Field installation for urban stormwater dry weather discharges==
+
+XXX </p>
+==Code For Hemo Sampler==
+Here is the code that is uploaded to the BOSL board.
+[[File:Hemoflow QUT.ino|thumb]]
+
+=The Eski Composite Autosampler - updates from Uni of Guelph - Agam=
+[[File:Esky-overview.png|thumb|center|900px|(a) The Esky composite autosampler: the pump draws stream water through the intake filter into the sample bottle, and the BoSL board runs each cycle and reports to the BoSL IoT server]]
+
+==7th July 2026==
+I have just got the Esky sampler in front of me and gone over all of the wiring and hardware. It is split across two compartments. The lid holds the electronics enclosure with the BoSL board v0.5, a Songle relay for pump control, a buck converter for the 3.3 V logic supply, and cable glands where the pump and sensor wires pass through. The lower compartment holds the peristaltic roller pump, the collection bottle, the silicone tubing, and an XKC-Y26A non-contact liquid level sensor clamped around the intake tube. The intent is to draw a small aliquot every 30 minutes for 24 hours, giving roughly 2 L of composite sample, after which the sampler restarts itself.
+
+I calibrated the pump before writing the control firmware. Starting dry I averaged 94.6 s per 500 mL, or 317 mL/min, once I discarded two runs affected by air in the line. With the tube pre-filled I averaged 92.75 s per 500 mL, which is 5.391 mL/s or 323.5 mL/min. The two rates differ by only about 2 %, so the pump self-primes almost immediately and I used the primed rate for all of my timing calculations.
+
+Comparing hourly, half-hourly, 15 minute and one-shot schedules against the 2000 mL target, I settled on half-hourly: 48 pulses a day, 41.7 mL each, 7.7 s of pump-on time. It gives decent temporal resolution without overworking the pump, and keeps the pulse long enough to be reliable. Below about 20 mL per pulse the pump's startup lag becomes too large a fraction of the pulse to trust.
+
+Testing the XKC-Y26A, a capacitive NPN open-collector sensor that clamps to the outside of the tube and pulls LOW when liquid is inside, I ran short cycles at a 1 minute interval and about 40 mL per pulse in batches of ten. Three firmware bugs turned up. The cumulative volume counter was incrementing per pump attempt rather than per successful pulse, so it hit the target volume early whenever retries occurred; I moved the increment outside the retry loop. The retry loop could also exit early and skip to the next scheduled pulse without confirmed flow, so I restructured it as a while(true) loop whose break is only reachable after a confirmed reading. Single-sample readings were unreliable, so I now require three consecutive LOW readings, about 60 ms, before accepting flow.
+
+One sensor behaviour is worth noting. When I deliberately lifted the intake tube out of the water to simulate a failed draw, the sensor still reported success because residual water was sitting at the clamp point; on the next pulse, once the tube had drained slightly, it correctly reported no flow. The sensor cannot distinguish flowing water from static water in the tube, it only senses liquid at the clamp at that instant. In a normal deployment, where the line stays full between pulses, it really verifies that liquid is present rather than that a fresh sample was drawn. That is a known limitation of non-contact tube sensors and acceptable here.
+
+==8th July 2026==
+Spent the day refining the firmware and bench testing the cooler sampler. Two logic bugs came out of the test cycles. The cumulative mL counter was incrementing per pump attempt instead of per successful pulse, so three retries added three pulses' worth of volume and ended the cycle early; the increment now sits inside the flow-confirmed branch. The retry loop, written as while (!flowOK), could also exit on a transient sensor glitch and skip a pulse, so I restructured it as while (true) { ... break; } with the break only inside the confirmed-flow branch.
+
+I also chased a gap between scheduled and collected volume. Over a 500 mL test cycle of ten 50 mL pulses, starting with a dry tube I only got about 450 mL in the bottle with roughly 50 mL left sitting in the tube, while starting with the tube primed gave the full 500 mL. So the first pulse goes into filling the tube and the last pulse stays in it, a one-pulse deficit per cycle. Since the intake will stay submerged in-river, this should not matter in deployment, but a priming pulse or check valve would be needed anywhere the tube can drain between cycles.
+
+The XKC-Y26A was also reporting flow when only a few droplets or bubbles passed the clamp, because the old logic accepted any three consecutive LOW readings during pump-on. I replaced that with a flow-percentage tracker: poll every 20 ms through the whole pump-on window, then classify. At or above 70 % LOW I count it as a full pulse, between 10 and 70 % I treat it as droplets only, and below 10 % as no flow, with the latter two triggering a retry rather than a volume increment. That tolerates brief flickers while still catching real dry-draw failures.
+
+Finally, the cycle timing was wrong. The old code rolled straight from cycle complete into day two, so a fast day one meant day two starting minutes later. I now record the millis() timestamp at cycle start and sleep until g_cycle_start_ms + CYCLE_DURATION_MS, so each cycle begins exactly 24 hours after the last one regardless of how long the pulses took. Production settings are unchanged at 2000 mL per cycle, 48 pulses of 41.67 mL, about 7.7 s pump-on, 30 minutes apart, with a 5 s retry delay.
+
+==10th July 2026==
+The main decision today was how to deal with the persistent DC pump drift. My first instinct was to buy a new pump outright — an AC one — and I also priced up a stepper-driven Kamoer KK300-ST, but Dave suggested retrofitting the existing DC motor with a small magnet and a Hall-effect sensor for direct revolution feedback, and that is the route I went with. The stepper would give native ±0.5 % volume accuracy and built-in reverse pumping, but costs $60–100 plus a $6 driver, needs step/dir wiring, and idles at around 40 mA. The Hall retrofit costs about a dollar, idles near 1 mA, keeps the pump I already have, and should land within ±1–2 % once calibrated — roughly 80 % of the accuracy gain for 2 % of the cost. It does not eliminate motor drift entirely and I would still need an H-bridge for reverse, but neither matters for this application.
+
+The principle is that one rotor revolution displaces a fixed volume regardless of motor speed, so counting revolutions is a far better proxy for volume than counting seconds of pump-on time. Rather than compute the displacement geometrically I will calibrate it empirically: run the pump for a known number of revolutions counted by the Hall sensor, measure the water delivered, and divide to get ML_PER_REV. After that any target volume becomes target_mL / ML_PER_REV revolutions, and the pump simply runs until the count is reached. That should make delivered volume independent of battery voltage, motor heating, and minor tubing wear.
+
+The retrofit uses a unipolar Hall sensor and a small neodymium disc magnet. Dave has already handled the mechanical side, fixing the magnet onto the pump shaft and drilling a hole in the housing with the drill to seat the Hall sensor. The sensor is open-collector so it needs a 10 kΩ pull-up to 3V3, and its output goes to A12 — A11 is already taken by the YF-S201 flow meter and both pins need pin-change interrupt support. In firmware I need a second pulse counter for revolutions, the new ML_PER_REV constant, and a change to the pump control loop so it counts revolutions rather than pump-on time. I may keep the flow meter alongside it so rotation, flow, and presence can all be cross-checked.
+
+==13th July 2026==
+Spent today getting a working revolution counter off the Hall sensor and magnet that Dave fitted on Friday. His retrofit puts a small neodymium disc in the pump drive shaft and a 3-pin analog Hall device in a hole drilled through the housing, wired VCC to 3V3, GND to GND, and signal to A0. It is a bipolar analog part, probably an SS49E, so it sits at roughly half the supply with no field present and swings either way depending on which pole is nearest — around 510–517 raw at neutral, 575–590 with the N pole facing it, and 465–490 with the S pole. Dave also passed me a reference sketch from his MAD-AS autosampler, which auto-calibrates min and max field over a 5 s spin and then counts peaks above a threshold, converting the raw ADC value to a magnetic strength percentage as the distance from the 512 centre. The important thing I found is that his approach assumes a sensor far enough away to see a clean off-on-off pattern, whereas mine sits close enough that the magnet is in view for most of the rotation, giving a high plateau, a transition, a low plateau, and another transition — exactly two polarity changes per revolution.
+
+That took three attempts to count properly. A fixed threshold on its own turned one physical revolution into four counts, because noise bounced the reading across the boundary. Adding hysteresis with a 20-count dead band and requiring five stable reads helped, but it still over-counted on slow rotations and under-counted on fast ones, and it depended on passing through a neutral zone my sensor rarely sees. The version that works ignores presence entirely and tracks only polarity: enter the high state above 540, the low state below 484, debounce over three reads, and count revolutions as polarity changes divided by two, sampling every 2 ms. Turning the rotor by hand through five or six revolutions gave a reported five, which is correct — like a clock reading 11 until midnight actually arrives, the counter still shows two when halfway through the third revolution. Once I understood that half-revolution offset the output matched physical reality exactly.
+
+==14th July 2026==
+Heavy debugging day. Yesterday's revolution counter worked perfectly with a magnet waved past a stationary sensor by hand, then failed outright once it was in the production sampler with the motor actually running.
+
+First, some restructuring. I moved the XKC-Y26A from the outlet to the intake, about an inch before the pump inlet, so it now tells me whether the intake line is primed rather than whether water came out. If it reads LOW at pump start the line is already full and no priming is needed; if it reads HIGH the pump runs until the sensor triggers, which means the sampler self-primes when dropped in water without me touching it. That gave a three-phase structure: prime only if the intake is dry, with a 60 s timeout, then a 10 s settling pause with the pump fully off to let air pockets clear and pressure equalise, then metered delivery by revolution count. On the first pulse the target includes the outlet dead volume; after that both intake and outlet are full so both extras are skipped. I also corrected yesterday's calibration, which was based on counting rotations by eye over a 15 s run and was simply too fast to count. Using the Hall sensor over a fresh 15 s run gave 100 revolutions for 80 mL delivered, so 0.80 mL/rev at 400 RPM — a third of the 2.67 mL/rev estimate and far more plausible for 4–5 mm ID tubing. That makes 63 revolutions per 50 mL pulse, 625 per 500 mL cycle, about 9.5 s of pumping each. I measured the three tube sections as well and put them in as #defines, giving 8.67 mL in the intake and 12.48 mL of outlet dead volume, so replacing tubing means changing one number and letting the volume maths follow.
+
+The real bug was my own smoothing. I had averaged four analog reads per poll to fight brush noise from the DC motor, and with that in place the counter read zero revolutions all through pump-on while the Hall value sat at 560–570 and never came near the 484 low threshold — the motor was visibly spinning and the code just could not see it. Each analogRead takes about 104 µs, so four reads plus the comparisons, function overhead and serial output stretched the polling cycle far enough that the magnet's excursion was being smeared across the averaging window and averaged back toward neutral instead of showing the ~470 low peak. At 6.67 rev/s a revolution is 150 ms and each pole is only near peak for 20–30 ms of it. Dropping back to a single raw read per poll fixed it: roughly 104 µs per cycle, comfortably inside that window, and no debounce needed because the peaks are clean and well separated from the neutral zone. Averaging hid exactly the feature I was trying to detect.
+
+The other thing worth recording is that the Hall baseline is not fixed. Idle readings drifted between sessions — 512 flat on the bench, 552 in the first integrated test, 583 after the board was moved, 513 after an orientation change — because an SS49E measures field along one axis, perpendicular to its flat face, so tilting the sensor or the pump, or sitting near motor coils and steel screws, shifts both the baseline and the peaks. My thresholds of 540 and 484 were set for one particular orientation, so anything that bumps the assembly may need them re-checked. The mounting needs to stay rigid, transport should be followed by a calibration check, and eventually a boot-time auto-calibration like the min/max routine in Dave's sketch would make this self-adjusting. The settling phase helps here too, since the pump is off when I re-read the baseline and there is no motor noise on the line at that moment.
+
+==17th July 2026==
+Ran two back-to-back sampling cycles on the v4 code with ML_PER_REV set to 0.86, one of ten pulses for 500 mL and one extended to sixteen pulses for 800 mL, and both hit their target with no error. Revolution counting held at about 6 rev/s throughout, roughly 9.8 s per pulse, with no missed revolutions or stuck conditions on the Hall sensor. The consecutive run mattered for more than the volume figure: it showed the cycle timing rolling from day one into day two correctly, the outlet-primed flag persisting so no fill revolutions are wasted after the first pulse, the intake-primed flag staying set so the XKC keeps reporting water and priming is skipped, and the cumulative volume counter resetting cleanly between cycles.
+
+I re-confirmed the outlet dead volume with the auto-stop fill test. At 14 revolutions the water does not reach the end of the outlet, at 15 it falls just short, at 16 it sometimes gets there and sometimes not, and at 17 it consistently just reaches the outlet end in about 2.8 s with repeatable revolution counts. So 17 revolutions stands, which is 14.6 mL at 0.86 mL/rev — still about 17 % above the 12.49 mL I calculated from the tube dimensions. I am putting that gap down to fittings, connectors, pump housing volume and tolerance on the tube ID, and the production code keeps the measured value rather than the calculated one.
+
+The more interesting result came from the XKC priming test sketch, which pumps until the sensor sees water at the intake and then stops. With only a film of residual water on the tube wall it triggers in 1 or 2 revolutions, after a partial drain it takes 24 to 27, and from a completely dry tube it needed 75 revolutions, about 64.5 mL, against a calculated intake volume of just 8.67 mL. The reason is that a peristaltic pump moves air badly: air compresses under the rollers instead of being displaced, it leaks past the roller contact points far more easily than water, and the incoming water arrives as a bubbly, slow-moving column with air trapped in pockets that needs extra pumping to clear. That only bites at initial deployment. Once the intake is submerged and full, every pulse is water-to-water at the calibrated 0.86 mL/rev. I also added drain and force commands to the test sketch, since residual water makes the sensor read wet immediately and block the go command — drain pumps air until it reads dry, force just bypasses the check.
+
+==20th July 2026==
+Showed Dave what I have built so far. His main objection was the hard-coded numbers: he wants the code to work everything out from the XKC sensor rather than carrying fixed volumes at all. He also wants me to use the Hall-effect code from his MAD-AS project instead of mine. Mine counts reliably because the sensor happens to be well placed on this particular pump, but that placement will not be reproduced on another Esky autosampler, and any change in the sensor's orientation shifts the baseline and thresholds and breaks the counting entirely. His version calibrates itself to whatever orientation it finds, which solves that.
+
+So rather than patch the old sketch I opened a fresh one and started again. Where I used to hard-code everything, the only hard-coded constant left in this version is mL per revolution.
+
+==28th August 2026==
+Started the fresh sketch Dave and I talked about on 20 July. It pumps by revolution count and uses his MAD-AS Hall code instead of my polarity counter. At power-on, GetMinsMaxs runs the pump for about two seconds and records the weakest and strongest field the sensor sees, with the field expressed as a strength percentage: its distance from the 512 centre. A revolution counts when the strength rises above the recorded maximum minus 1, and the code then waits for it to fall back below the minimum plus 1 before it can count the next one. Because the thresholds come from whatever the sensor sees on the day, a change in mounting or orientation just shifts the numbers it calibrates to instead of breaking the count.
+
+The XKC sensor now does the job the hard-coded tube volumes used to do. NoOfRevolutions pumps until the XKC reports water and counts the revolutions it took, and that count plus two becomes the purge and rinse length for the rest of the run. Each cycle is a reverse purge of twice the tube-fill count, a forward rinse until the XKC sees water, another purge and rinse, the sample itself, and a final purge to empty the line. The sample is 500 mL over 10 cycles at 0.799 mL/rev, which works out to 62 revolutions, about 49.5 mL. ML_PER_REV is the only measured number left in the code. There is no modem code yet. The sketch waits 30 s between cycles and starts over after ten.
+
+==2nd September 2026==
+Big clean-up of the 28 August sketch. The pump pin names were the wrong way round for the functions that drive them, so I swapped the names: PUMP_FWD_PIN is now 3 and PUMP_REV_PIN is 2. Rinsing now has limits. NoOfRevolutions also records how long the tube took to fill, and a rinse that takes more than twice that time, or more than twice the revolutions, counts as a failure. A failed rinse goes to a retry routine that clears the intake with a reverse spin, a short forward spin and another reverse spin, then tries again, up to five times. If every attempt fails the sampler stops. I also added 5 s pauses between the purge, rinse and sample steps, and the run now ends after ten cycles instead of starting over.
+
+Later the same day I worked on power. The board spends nearly all of its time waiting, so two functions replace delay(). deepSleepSecs puts the ATmega into power-down sleep in 8, 4 and 1 second steps on the watchdog timer, with the ADC switched off, and adds the slept time back to millis() on waking so the timing still works. xDelay is for short waits: it slows the CPU clock to 1/64 (16 MHz down to 250 kHz) for most of the wait and corrects millis() afterwards. The gap between cycles is now a 60 s deep sleep. I wrote both functions up line by line in sleep_functions_explained.md in the repository.
+
+==15th September 2026==
+The sampler is on the network now. The SIM7000 on the BoSL board, with a Hologram SIM, connects to the BoSL IoT server every time it wakes and reads its settings from ReadMe_v2.php: state (0 to pause, 1 to sample), ml_per_sample, ml_per_rev, cycle, totalTargetVolume, and xdelay, the number of seconds between checks. None of these are fixed in the code any more, so I can change them from the server without visiting the site. After each sample it reports the running total, currentML, and an alert code to WriteMe_v2.php: 0 for a normal sample, 200 if the rinse failed, 500 if ml_per_sample could not be read, and 1000 when the target volume is reached. It also sets the board's real-time clock from network time.
+
+The loop now runs one cycle per wake. It checks the target, fetches the settings, and sleeps if state is 0. Otherwise it purges and rinses three times (it was twice), pumps the sample, purges, reports, and then deep-sleeps for whatever is left of xdelay, 6 minutes by default. Once currentML reaches totalTargetVolume it sends 1000 and sleeps until the battery is changed. The rinse is now one attempt plus three retries, with the clearing spins before each retry.
+
+Most of the time went into making the modem reliable, and two problems stood out. After a brownout the modem could report ON on its status pin while its serial line was dead, so the code never powered it up again. It now sends AT and, if nothing answers within a second, forces a full power cycle. The second problem was the data connection. The old code asked the modem to open the bearer while it was still closing the previous one, which raced its internal state machine and was behind the "+SAPBR 1: DEACT" drops and the "+HTTPACTION: 0,601" errors. Now it waits for the bearer to settle, opens it, and waits for a real IP address before sending anything.
+
+The server log shows how the first runs went. The first report was a 50 mL sample with alert 0, but nine of the eleven reports the sampler sent that day were alert 200: the rinse had failed. A failed rinse didn't stop the sampler yet, so it tried again every six minutes and failed the same way each time. The count also dropped back to 0 after restarts, because currentML only lived in memory.
+
+==17th September 2026==
+First field test today, at the Arboretum at the University of Guelph, with the intake tube in the water. Two samples got through: 50 mL, then 25 mL after I lowered ml_per_sample on the server. But four of the six reports that day were alert 500, meaning the sampler couldn't read ml_per_sample from the server. That was the HTTP status problem: the code had no reliable way of knowing whether a request had worked, which I fixed on 22 September. The second problem was the rinse. The reverse purge did its job and pushed the water in the tube back out of the intake, but the forward rinse that followed never drew water back in. No rinse-failure alert (200) reached the server that day.
+
+I also made two fixes to the code today. Since 2 September, NoOfRevolutions had been running the pump in reverse, so the tube-fill count and time it measured were not for the direction the rinse actually runs, and the rinse limits are built from those numbers. It now calibrates forward at the forward speed. I also found that the pauses between the purge, rinse and sample steps were 5 ms, not 5 s: xDelay takes milliseconds and I had been passing it seconds. They are xDelay(5000) now. A failed rinse is also final now. The sampler sends alert 200 and sleeps until the battery is changed, rather than carrying on to the next cycle.
+
+==22nd September 2026==
+Yesterday I wrote a README for the repository covering the hardware, pin map, program flow, settings, alert codes and power management. Today I fixed the HTTP status problem from the 17 September field test. After AT+HTTPACTION=0 the modem answers OK straight away and only reports the result later, as a separate +HTTPACTION line about 1 to 15 seconds afterwards. The 15 September code polled AT+HTTPSTATUS? for the result, but that command reports the session state, not the HTTP code. So I wrote waitForHttpAction, which reads the modem's serial output directly until a complete +HTTPACTION line arrives, and only treats HTTP code 200 as success. Every settings read and every upload now uses it, and an upload that doesn't get a 200 is reported as failed instead of assumed to have worked. Two 100 mL test samples later that day both reported cleanly, taking the total from 100 to 200 mL with no 500 alerts.
+
+==24th September 2026==
+Two changes to how volume is tracked. Yesterday I changed the revolution target to lround(ml_per_sample / ml_per_rev), so 50 mL at 0.799 mL/rev rounds to 63 revolutions instead of being cut down to 62. I also lowered ml_per_rev on the server from 0.799 to 0.76. Today currentML stopped adding the requested ml_per_sample after each pulse. SpinMe now adds ml_per_rev for every revolution the Hall sensor counts, so the running total is what the pump turned rather than what it was asked for. I also lengthened the wait for the HTTP result to 45 s, and every upload now includes the modem's supply voltage (CBC) and signal strength (CSQ), so I can watch both from the server.
+
+I also ran a single 2000 mL sample. It reached the 500 mL target in one go and the sampler sent 1000. The first report with CBC and CSQ came in the next day, on another 2000 mL run: 3301 mV and CSQ 26, along with a failed rinse (200).
+
+==29th September 2026==
+Second field test, again with the intake tube in the water, this time with ml_per_sample set to 69. For about four hours the sampler could not retrieve its settings from the server because of a problem with the SIM, and nothing came through. Once it connected, it took ten samples of 69.16 mL each, which is 91 revolutions at 0.76 mL/rev. Partway through, the sampler restarted and its count went back to zero, because currentML still only lived in memory. It counted eight more samples, reached 553 mL and sent 1000, but ten samples had gone through, about 690 mL in total. One of the uploads also never arrived. The rinse problem from 17 September showed up again: the purge pushed the water out of the tube and the rinse did not draw any back in, though the sampler never reported a rinse failure.
+
+==30th September 2026==
+currentML only lived in memory, so a reboot or battery change started the count again from zero and the sampler kept going past the target, as it did on 29 September. It now reads currentML back from the server along with the other settings and carries on from there. If the restored total has already reached the target, it sends 1000 and goes to sleep instead of pumping.
+
+That worked the same day. When the sampler restarted after finishing a 500 mL run, it read 553.28 mL back and sent 1000 straight away. After I reset currentML to 0 on the server, it ran a clean 500 mL run: eight samples about six minutes apart, then 1000.
+
+==1st October 2026==
+Another 500 mL run, with state switched off and on from the server several times during it. The count carried on across the pauses. One cycle ended in a failed rinse (200), and the sampler went to sleep as it should. When I restarted it, it read 345.80 mL back from the server and carried on to 553 mL and 1000. When I restarted it again later, it read the total back and sent 1000 straight away.
+
+==2nd October 2026==
+Raised totalTargetVolume to 1000 mL on the server. The sampler took fifteen samples of 69.16 mL about six minutes apart, reached 1037.40 mL in about an hour and a half, and sent 1000 with no errors along the way.
+
+==5th October 2026==
+First overnight run, with xdelay set to 3600 s for one sample an hour and the 1000 mL target. After the first sample nothing came in for about five hours, and the log doesn't show why. From then on it sampled through the night, reached 1037.40 mL the next morning after fifteen samples, and sent 1000. The samples came about 65 minutes apart instead of 60, most likely because the deep sleep is timed by the ATmega's watchdog oscillator, which isn't precise. Over a long xdelay that error adds up.
+
+==6th October 2026==
+Back to xdelay 360, and I changed ml_per_sample to 50 partway through a run without resetting the count. The new size took effect from the next cycle (66 revolutions, 50.16 mL), and the run finished at 1029.04 mL with 1000. Most cycles were about six minutes apart, but three took about fifteen, which the log doesn't explain.
+
+Looking back over all of the runs, CBC has stayed between 3.28 and 3.30 V the whole time, overnight included. It looks like it reads a regulated supply rather than the battery, so it won't warn me when the battery is getting low. CSQ has stayed between 20 and 27, which is a good signal.
+
+==21st October 2026==
+Added a way to stop pumping from the server without pausing the whole sampler: if ml_per_sample is 0, it skips the entire cycle, rinses included, and just sleeps until the next check. A review of the whole sketch also turned up several bugs that mattered in the field. The biggest was that currentML was overwritten from the server on every wake. If the upload after a sample failed, the next wake read back the older, lower total and that sample dropped out of the count, so the bottle could overfill. The device now keeps its own total until an upload goes through. Server settings that aren't numbers are now rejected instead of being read as 0. That matters most for totalTargetVolume, where a 0 would have made the sampler think it was already full and sleep until the battery was changed.
+
+[[File:Esky-firmware.png|thumb|center|720px|(b) How the code runs, as of 21 October]]
+
+The pump also had no time limit anywhere. If the Hall sensor missed the magnet, or the rotor stalled with the magnet in front of it, the pump would run until the battery died. Now, if 10 seconds pass without a revolution while sampling, it stops and sends a new alert code, 300. The fill calibration at power-on gives up after 5 minutes and sends 200. The smaller fixes:
+* The bearer-dropped recovery now actually triggers.
+* A stale HTTP session is closed before a new one opens.
+* A bracket mistake that made the modem reset three times as often as intended is fixed.
+* The sampler always sleeps at least 30 s between server checks when idle.
+
+None of this has been run on the sampler yet. The 10 s and 5 minute limits are estimates that I still need to check against the real pump. None of it fixes the rinse problem from the two field tests either, which is still open.
+
+=Eski Composite Autosampler - build and setup guide=
+
+==What you need==
+* An Esky (cooler box), with a waterproof electronics enclosure fixed in the lid and cable glands for the wires
+* BoSL board rev 0.5.8 (SIM7000 modem and MCP7940 clock on board), an LTE antenna and a SIM card (this one uses Hologram)
+* L298N motor driver
+* Buck converter to bring the battery down to 3.3 V for the BoSL board
+* Two green screw terminal strips for the power wires
+* DC peristaltic pump, with a small neodymium disc magnet on the shaft and an SS49E analog Hall sensor facing it
+* XKC-Y26A-NPN non-contact liquid sensor
+* Glass collection jar with a lid and a barbed metal tube through the lid
+* Silicone tubing that fits the pump head and the filter nozzle
+* Intake filter: a 10 mm × 70 mm perforated tube with a 3.5 mm barbed nozzle (figure c)
+* Pack of 3 Li-ion cells (about 11.1 V), a barrel plug and DC connectors
+* Boxes to hold the pump and the battery
+
+==1. Build the hardware==
+[[File:Esky-intake-filter.png|thumb|center|520px|(c) Intake filter]]
+# Mount the pump in its box inside the Esky.
+# Fix the magnet to the pump shaft and mount the Hall sensor in a hole in the pump housing so it faces the magnet. Keep the mounting rigid. The code calibrates the sensor before the first sample after each power-on, but a sensor that moves during a run will miss revolutions.
+# Run the tubing: intake filter → intake tube → pump → outlet tube → barbed tube in the jar lid. Keep the end inside the jar above the sample level.
+# Clamp the XKC sensor on the outlet tube just above the jar lid. Every rinse stops when water reaches this point.
+# Fit the BoSL board, L298N, buck converter and terminal strips in the lid enclosure.
+
+==2. Wire it up (figures d and e)==
+[[File:Esky-wiring.png|thumb|center|900px|(d) Wiring schematic. Everything runs from one 3-cell Li-ion pack]]
+[[File:Esky-board-wiring.png|thumb|center|1000px|(e) Wiring on the BoSL board rev 0.5.8, with the wire colours as built]]
+# Set the buck converter's output to 3.3 V with a multimeter '''before''' you connect it. It plugs into the BoSL board's DC jack with a barrel plug. The DC jack takes 4.5 V at most, so never connect the battery pack straight to the board.
+# Connect the battery + and − to the green terminal strips. From there, + goes to the L298N +12V, the buck converter IN+ and the XKC brown wire. − goes to the L298N GND, the buck converter IN− and the XKC blue wire.
+# BoSL to L298N: D3 (brown) to IN1, D2 (blue) to IN2, D13 (orange) to ENA, and a GND terminal (black) to the L298N GND. Take the jumper off ENA so D13 can set the speed.
+# L298N OUT1 and OUT2 (grey) go to the pump motor. If the pump turns the wrong way (a rinse pushes water out of the intake instead of pulling it in), swap these two wires.
+# Hall sensor: VCC (red) to SWA 3V3, OUT (yellow) to A9, GND (black) to GND. SWA 3V3 is a switched supply: the code only turns it on while the pump runs.
+# XKC sensor: yellow (OUT) to D4. The black M wire sets which way the output switches (see section 5).
+# Screw the LTE antenna onto the board and put the SIM in the SIM slot.
+
+==3. Set up the server==
+The sampler reads its settings from the BoSL IoT server every time it wakes, and it never pumps until it has read them. The settings are:
+{| class="wikitable"
+! Key !! What it does
+|-
+| state || 1 = sample, 0 = pause
+|-
+| ml_per_sample || mL per sample. 0 = don't pump
+|-
+| ml_per_rev || mL per pump revolution (0.76 on this pump)
+|-
+| totalTargetVolume || Stop once this many mL have been collected
+|-
+| xdelay || Seconds from the start of one cycle to the next (3600 = hourly)
+|-
+| currentML || Running total. Set it to 0 before each new run
+|}
+To change a setting, open a WriteMe_v2.php link in a browser. Each change becomes a new row in the site's CSV:
+
+<code><nowiki>http://www.bosl.com.au/IoT/SITE_DIR/scripts/WriteMe_v2.php?SiteName=SITE_ID.csv&state=1&ml_per_sample=50&ml_per_rev=0.76&totalTargetVolume=500&xdelay=360&currentML=0</nowiki></code>
+
+* Type the link into a browser. Don't send it through Facebook Messenger, which adds an fbclid tag that ends up as a column in the CSV.
+* Check the spelling of each key and put an & between them. A typo such as currentMl makes a new column, and the sampler never sees it.
+* To check what the sampler will read, open <code><nowiki>ReadMe_v2.php?SiteName=SITE_ID.csv&Key=state</nowiki></code> (or any other key).
+
+==4. Load the code==
+# Install the Arduino IDE. In File → Preferences → Additional boards manager URLs, add <code><nowiki>https://monash-bosl.github.io/BoSL-IDE-Core/package_bosl.com.au_index.json</nowiki></code>
+# In the Boards Manager, install '''BoSL Boards AVR B''', then pick Tools → Board → '''BoSL Board 0.5.x''' and the board's COM port.
+# In the Library Manager, install '''MCP7940''' (by SV-Zanshin).
+# Open esky_sampler_me.ino (see "Code for the Esky sampler" below) and check the settings at the top:
+#* SITE_DIR and SITE_ID: where the sampler reads and writes on the server (here microscape and autosampler). Give each sampler its own SITE_ID so they don't share settings, and check with the BoSL team that the site folder exists on the server.
+#* APN: your SIM's APN (hologram for a Hologram SIM).
+#* MCCMNC: the preferred mobile network (302220 here). Change it for another carrier or country.
+# Upload.
+
+==5. What happens when you upload the code==
+The board restarts after the upload, but it doesn't run the pump at start-up. It waits until the server asks for the first sample and calibrates the pump then, so the tube stays empty until it is needed. '''Put the intake filter in water and connect the tubing before the first sample is due.''' Open the Serial Monitor at 9600 baud to follow it:
+# The modem powers on and registers on the network. The first time this can take a few minutes. If it can't register, it scans for networks, which can take up to 30 minutes.
+# It reads the settings from the server and prints '''Restored currentML from server'''. If state=0 or ml_per_sample=0, it idles ('''System is idle (state=0)''' or '''ml_per_sample is 0 - not pumping''') and sleeps until the next check.
+# When the server first asks for a sample, the pump is calibrated:
+#* '''Calibrating peristaltic pump sensor''': the pump runs in reverse for about 2 minutes while the code records the Hall sensor's range, then turns forward 2 revolutions.
+#* '''Caliberation Time Baby!''': the pump runs forward until the XKC sees water at the jar inlet. It then prints '''Rev: N''', the number of revolutions to fill the line. Purge lengths and rinse limits are worked out from N. If the pump stalls for 10 s, or water doesn't arrive within 5 minutes, the sampler sends alert 900 and stops.
+# The first cycle starts straight away ('''CYCLE STARTED'''), and its first purge empties the tube again. Calibration only happens once per power-on. After that, each wake reads the server, then samples or idles, and sleeps ('''REMAINING SECS''').
+
+'''XKC check:''' during the calibration before the first sample, the pump should stop as soon as water reaches the sensor. If it stops at once with a dry tube, or keeps running with water at the sensor, the sensor's output is the wrong way round for the code. Change the black M wire (see the XKC datasheet).
+
+==6. Check it is working==
+* After the first cycle, a new row should appear on the server with currentML and alert 0, plus CBC and CSQ.
+* CSQ is the signal strength: 20–27 has been normal at Guelph, and 99 means no signal.
+* CBC sits at about 3.30 V whatever the battery level, because the board runs from the 3.3 V buck converter. It can't tell you when the battery is low, so charge the pack before each deployment.
+* Long intervals run a little long: an xdelay of 3600 s gave about 65 minutes between samples.
+
+==7. Alert codes==
+{| class="wikitable"
+! Code !! Meaning !! What to do
+|-
+| 0 || Sample taken normally || Nothing
+|-
+| 200 || Rinse failed: water didn't reach the XKC after all the retries || Check the intake is under water, the tubing is connected and the XKC is clamped on. Then power-cycle.
+|-
+| 300 || Pump stalled (no revolution for 10 s) || Check the pump, magnet and Hall sensor. Then power-cycle.
+|-
+| 500 || ml_per_sample couldn't be read || Check the value on the server is a number
+|-
+| 900 || Calibration before the first sample failed: the pump stalled for 10 s, or water didn't reach the XKC within 5 minutes || Check the battery, the pump and the Hall sensor, that the intake is under water, the tubing is connected and the XKC is clamped on. Then power-cycle.
+|-
+| 1000 || Target volume reached || Collect the bottle (see section 8)
+|}
+After 200, 300, 900 or 1000 the sampler sleeps until it is powered off and on again. When it restarts, it reads currentML back from the server and carries on the count from there.
+
+==8. Starting a new run==
+# Empty or swap the bottle.
+# Set currentML=0 on the server, and change any other settings you need. If you skip this, the sampler reads back the old total, sees the target already reached, and stops straight away with alert 1000.
+# Put the intake in water, then unplug the battery and plug it back in.
+
+To pause without stopping, set state=0 or ml_per_sample=0. The change takes effect at the next wake.
+
+==9. Calibrating ml_per_rev==
+Each sample is ml_per_sample ÷ ml_per_rev revolutions, rounded. The Serial Monitor prints each revolution as it is counted.
+# Set ml_per_sample to about 100 and run one cycle into an empty bottle.
+# Measure what went into the bottle.
+# New ml_per_rev = measured mL ÷ number of revolutions. Set it on the server.
+
+==10. Known issues==
+* At both field tests the rinse didn't draw water back in after the purge, but no rinse failure was reported. The XKC can't tell water left at the clamp from water being drawn (7 July), so a "successful" rinse may not have drawn fresh water.
+* The pump stall limit (10 s) and calibration limit (5 minutes) haven't been tested on the sampler yet.
+
+==Code for the Esky sampler==
+Here is the code that is uploaded to the BoSL board.
+[[File:Esky sampler me.ino|thumb]]
+
+The code is also on GitHub, with a README and notes on the sleep functions: https://github.com/Anandagam-tech/esky_sampler_me

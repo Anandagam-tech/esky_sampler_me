@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760">
+  <defs>
+    <marker id="arrO" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f28c28"/>
+    </marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #1a1a1a; }
+      .h { font-weight: 700; font-size: 21px; }
+      .h2 { font-weight: 700; font-size: 19px; }
+      .b { font-style: italic; font-size: 18px; }
+      .b2 { font-style: italic; font-size: 16px; }
+      .s { font-size: 15px; fill: #666; }
+      .w { fill: #fff; font-weight: 700; }
+      .lead { stroke: #888; stroke-width: 1.5; fill: none; }
+      .tube { fill: none; stroke: #f28c28; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="760" fill="#fff"/>
+
+  <!-- ground and stream -->
+  <rect x="0" y="620" width="1120" height="140" fill="#ece5d8"/>
+  <path d="M0,660 C80,648 160,670 250,658 C340,646 420,668 510,658 L575,760 L0,760 Z" fill="#cfe7f8"/>
+  <g stroke="#8cc4ea" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M40,692 q18,-7 36,0 t36,0"/>
+    <path d="M430,742 q18,-7 36,0 t36,0"/>
+    <path d="M60,738 q18,-7 36,0 t36,0"/>
+  </g>
+  <text x="24" y="748" class="h" style="font-style:italic">Stream</text>
+
+  <!-- intake filter -->
+  <rect x="146.5" y="664" width="7" height="16" fill="#8197ad"/>
+  <rect x="139" y="678" width="22" height="58" rx="4" fill="#8197ad"/>
+  <g fill="#e3ebf3">
+    <circle cx="144" cy="687" r="2.2"/><circle cx="150" cy="687" r="2.2"/><circle cx="156" cy="687" r="2.2"/>
+    <circle cx="147" cy="695" r="2.2"/><circle cx="153" cy="695" r="2.2"/>
+    <circle cx="144" cy="703" r="2.2"/><circle cx="150" cy="703" r="2.2"/><circle cx="156" cy="703" r="2.2"/>
+    <circle cx="147" cy="711" r="2.2"/><circle cx="153" cy="711" r="2.2"/>
+    <circle cx="144" cy="719" r="2.2"/><circle cx="150" cy="719" r="2.2"/><circle cx="156" cy="719" r="2.2"/>
+    <circle cx="147" cy="727" r="2.2"/><circle cx="153" cy="727" r="2.2"/>
+  </g>
+  <text x="176" y="700" class="h2">Intake filter</text>
+  <text x="176" y="721" class="b2">10 × 70 mm perforated tube</text>
+
+  <!-- esky body and lid -->
+  <rect x="330" y="362" width="500" height="258" rx="16" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="3"/>
+  <rect x="320" y="340" width="520" height="24" rx="6" fill="#e4e4e4" stroke="#9a9a9a" stroke-width="2.5"/>
+  <text x="346" y="608" class="s">Esky (cooler box)</text>
+
+  <!-- intake tube -->
+  <path class="tube" d="M150,665 V590 Q150,575 165,575 H560 Q575,575 575,560 V531 Q575,516 560,516 H510" marker-end="url(#arrO)"/>
+  <text x="162" y="640" class="b" style="fill:#d9730d">river water in</text>
+
+  <!-- peristaltic pump -->
+  <circle cx="450" cy="495" r="52" fill="#f1f1f1" stroke="#555" stroke-width="3"/>
+  <path d="M486.4,474 A42,42 0 1 0 486.4,516" fill="none" stroke="#2b2b2b" stroke-width="7"/>
+  <line x1="486" y1="474" x2="506" y2="474" stroke="#2b2b2b" stroke-width="7"/>
+  <line x1="486" y1="516" x2="506" y2="516" stroke="#2b2b2b" stroke-width="7"/>
+  <g stroke="#9a9a9a" stroke-width="3.5">
+    <line x1="450" y1="495" x2="450" y2="529"/><line x1="450" y1="495" x2="420.6" y2="478"/><line x1="450" y1="495" x2="479.4" y2="478"/>
+  </g>
+  <circle cx="450" cy="495" r="18" fill="#d6d6d6" stroke="#777" stroke-width="2"/>
+  <g fill="#8a8a8a" stroke="#555" stroke-width="1.5">
+    <circle cx="450" cy="529" r="8"/><circle cx="420.6" cy="478" r="8"/><circle cx="479.4" cy="478" r="8"/>
+  </g>
+  <circle cx="450" cy="495" r="5" fill="#555"/>
+  <rect x="436" y="486" width="5" height="8" fill="#d62828"/><rect x="441" y="486" width="5" height="8" fill="#1f6fd1"/>
+  <rect x="410" y="449" width="16" height="10" rx="2" fill="#222" transform="rotate(-35 418 454)"/>
+
+  <!-- sample bottle -->
+  <rect x="640" y="442" width="130" height="168" rx="16" fill="#f3f8fc" stroke="#8fa6b8" stroke-width="2.5"/>
+  <path d="M644,512 q15,-6 30,0 t30,0 t30,0 t30,0 V592 q0,14 -14,14 H658 q-14,0 -14,-14 Z" fill="#d9c7a0" opacity="0.85"/>
+  <rect x="646" y="428" width="118" height="16" rx="4" fill="#fff" stroke="#9a9a9a" stroke-width="2"/>
+
+  <!-- outlet tube -->
+  <path class="tube" d="M506,474 H540 Q556,474 556,458 V398 Q556,382 572,382 H689 Q705,382 705,398 V468" marker-end="url(#arrO)"/>
+
+  <!-- XKC sensor -->
+  <rect x="691" y="400" width="28" height="26" rx="4" fill="#fff" stroke="#666" stroke-width="2"/>
+  <circle cx="705" cy="408" r="3" fill="#d62828"/>
+
+  <!-- battery pack -->
+  <rect x="880" y="500" width="180" height="120" rx="6" fill="#222"/>
+  <circle cx="925" cy="540" r="24" fill="#1e63d6"/><circle cx="925" cy="540" r="14" fill="#d33a2c"/>
+  <circle cx="1015" cy="540" r="24" fill="#1e63d6"/><circle cx="1015" cy="540" r="14" fill="#d33a2c"/>
+  <circle cx="970" cy="583" r="24" fill="#1e63d6"/><circle cx="970" cy="583" r="14" fill="#d33a2c"/>
+
+  <!-- electronics enclosure -->
+  <line x1="360" y1="330" x2="340" y2="340" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="760" y1="330" x2="820" y2="340" stroke="#aaa" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="360" y="150" width="400" height="180" rx="10" fill="#fbfbfb" stroke="#8a8a8a" stroke-width="2.5"/>
+  <text x="372" y="172" class="s" style="font-size:14px">Electronics enclosure (in the lid)</text>
+
+  <rect x="378" y="184" width="140" height="62" rx="4" fill="#d7263d"/>
+  <rect x="384" y="190" width="28" height="50" fill="#222"/>
+  <g stroke="#555" stroke-width="2"><line x1="389" y1="190" x2="389" y2="240"/><line x1="396" y1="190" x2="396" y2="240"/><line x1="403" y1="190" x2="403" y2="240"/></g>
+  <text x="465" y="221" class="w" text-anchor="middle" style="font-size:17px">L298N</text>
+
+  <rect x="378" y="258" width="140" height="58" rx="4" fill="#1f6fd1"/>
+  <rect x="390" y="270" width="24" height="24" rx="3" fill="#3a3a3a"/>
+  <text x="465" y="293" class="w" text-anchor="middle" style="font-size:17px">Buck</text>
+
+  <line x1="518" y1="215" x2="545" y2="215" stroke="#333" stroke-width="2.5"/>
+  <line x1="518" y1="287" x2="545" y2="287" stroke="#f08c00" stroke-width="2.5"/>
+
+  <rect x="545" y="184" width="200" height="132" rx="8" fill="#6a2c91"/>
+  <rect x="558" y="192" width="120" height="8" fill="#1d1d1d"/>
+  <rect x="558" y="300" width="120" height="8" fill="#1d1d1d"/>
+  <text x="645" y="254" class="w" text-anchor="middle" style="font-size:24px">BoSL v0.5.8</text>
+  <text x="645" y="280" text-anchor="middle" style="fill:#fff;font-size:15px">SIM7000 modem</text>
+
+  <!-- antenna and radio link -->
+  <line x1="730" y1="185" x2="730" y2="128" stroke="#444" stroke-width="4"/>
+  <rect x="723" y="106" width="14" height="26" rx="5" fill="#333"/>
+  <g stroke="#333" stroke-width="3.5" fill="none" stroke-linecap="round">
+    <path d="M750,108 A16,16 0 0 1 750,134"/>
+    <path d="M760,98 A28,28 0 0 1 760,144"/>
+    <path d="M770,88 A40,40 0 0 1 770,154"/>
+  </g>
+
+  <!-- server -->
+  <path d="M880,130 C842,130 842,78 880,78 C886,40 942,32 966,60 C988,34 1046,44 1044,84 C1074,88 1074,130 1044,130 Z" fill="#fff" stroke="#444" stroke-width="3"/>
+  <rect x="940" y="74" width="50" height="42" fill="#5bb8f0"/>
+  <ellipse cx="965" cy="116" rx="25" ry="7" fill="#5bb8f0"/>
+  <ellipse cx="965" cy="74" rx="25" ry="7" fill="#8fd0f7"/>
+  <path d="M940,88 A25,7 0 0 0 990,88" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M940,102 A25,7 0 0 0 990,102" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="960" y="168" class="h" text-anchor="middle">BoSL IoT server</text>
+  <text x="852" y="194" class="b2">• Sends settings to the sampler</text>
+  <text x="852" y="216" class="b2">• Stores volume and alert codes</text>
+
+  <!-- wiring -->
+  <line x1="450" y1="330" x2="450" y2="443" stroke="#333" stroke-width="2.5"/>
+  <path d="M740,330 V413 H720" fill="none" stroke="#333" stroke-width="2.5"/>
+  <path d="M1060,525 H1090 V282 Q1090,270 1078,270 H760" fill="none" stroke="#d62828" stroke-width="3"/>
+  <path d="M1060,545 H1104 V270 Q1104,258 1092,258 H760" fill="none" stroke="#222" stroke-width="3"/>
+
+  <!-- labels -->
+  <text x="372" y="38" class="h">BoSL board v0.5.8 + SIM7000 modem:</text>
+  <text x="372" y="63" class="b">• Reads its settings from the server</text>
+  <text x="372" y="86" class="b">• Purges, rinses and pumps each sample</text>
+  <text x="372" y="109" class="b">• Counts pump revolutions</text>
+  <text x="372" y="132" class="b">• Uploads volume and alert codes</text>
+
+  <text x="24" y="206" class="h2">L298N motor driver</text>
+  <text x="24" y="228" class="b2">• Forward, reverse and speed</text>
+  <path d="M250,216 H376" class="lead"/>
+
+  <text x="24" y="282" class="h2">Buck converter</text>
+  <text x="24" y="304" class="b2">• Battery → 3.3 V for the BoSL</text>
+  <path d="M262,294 H376" class="lead"/>
+
+  <text x="24" y="440" class="h">Peristaltic pump</text>
+  <text x="24" y="465" class="b">• ≈ 0.76 mL per revolution</text>
+  <text x="24" y="488" class="b">• Hall sensor counts turns</text>
+  <text x="24" y="511" class="b">• Forward: rinse and sample</text>
+  <text x="24" y="534" class="b">• Reverse: purge</text>
+  <path d="M286,492 L396,494" class="lead"/>
+
+  <text x="852" y="404" class="h">XKC liquid sensor</text>
+  <text x="852" y="428" class="b">• Sees water at the bottle</text>
+  <text x="852" y="451" class="b">• Ends each rinse</text>
+  <path d="M846,414 L722,413" class="lead"/>
+
+  <text x="640" y="656" class="h2">Composite sample bottle</text>
+  <text x="640" y="678" class="b2">• Collects every sample</text>
+  <path d="M705,636 V612" class="lead"/>
+
+  <text x="970" y="656" class="h2" text-anchor="middle">3 × Li-ion pack</text>
+  <text x="970" y="678" class="b2" text-anchor="middle">• Powers everything</text>
+</svg>

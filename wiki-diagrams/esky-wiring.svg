@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="800" viewBox="0 0 1120 800">
+  <defs>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #1a1a1a; }
+      .t { font-weight: 700; font-size: 16px; }
+      .d { font-size: 13.5px; fill: #444; }
+      .p { font-size: 14px; font-weight: 700; fill: #333; }
+      .p12 { font-size: 12.5px; font-weight: 700; fill: #333; }
+      .wl { font-size: 13px; fill: #2b5fa8; font-weight: 700; }
+      .n { font-size: 14px; fill: #444; }
+      .vbat { stroke: #d62828; stroke-width: 3; fill: none; }
+      .v33 { stroke: #f08c00; stroke-width: 3; fill: none; }
+      .gnd { stroke: #222; stroke-width: 3; fill: none; }
+      .sig { stroke: #2b5fa8; stroke-width: 2.5; fill: none; }
+      .mot { stroke: #666; stroke-width: 3; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="800" fill="#fff"/>
+
+  <!-- supply rails -->
+  <path class="vbat" d="M115,360 V80 H1100 V620 H1080"/>
+  <path class="vbat" d="M350,80 V150"/>
+  <path class="vbat" d="M1040,80 V150"/>
+  <circle cx="350" cy="80" r="5" fill="#d62828"/>
+  <circle cx="1040" cy="80" r="5" fill="#d62828"/>
+  <text x="140" y="70" style="font-size:15px;fill:#d62828;font-weight:700">Battery +V (≈ 11.1 V)</text>
+
+  <path class="gnd" d="M30,455 H14 V760 H1110 V310 H1108 A8,8 0 0 0 1092,310 H1080"/>
+  <path class="gnd" d="M430,260 V760"/>
+  <path class="gnd" d="M1080,700 H1110"/>
+  <circle cx="430" cy="760" r="5" fill="#222"/>
+  <circle cx="1110" cy="700" r="5" fill="#222"/>
+  <text x="446" y="786" style="font-size:15px;font-weight:700">GND</text>
+
+  <!-- battery -->
+  <rect x="30" y="360" width="170" height="120" rx="8" fill="#222"/>
+  <text x="115" y="418" text-anchor="middle" style="fill:#fff;font-weight:700;font-size:18px">3 × Li-ion</text>
+  <text x="115" y="442" text-anchor="middle" style="fill:#fff;font-size:15px">≈ 11.1 V pack</text>
+  <text x="125" y="383" style="fill:#fff;font-weight:700;font-size:18px">+</text>
+  <text x="38" y="462" style="fill:#fff;font-weight:700;font-size:18px">−</text>
+
+  <!-- buck converter -->
+  <rect x="260" y="150" width="180" height="110" rx="6" fill="#e8f0fc" stroke="#1f6fd1" stroke-width="2.5"/>
+  <text x="358" y="168" class="p12">IN+</text>
+  <text x="424" y="252" class="p12" text-anchor="end">IN−</text>
+  <text x="432" y="184" class="p12" text-anchor="end">OUT 3.3 V</text>
+  <text x="432" y="229" class="p12" text-anchor="end">OUT−</text>
+  <text x="325" y="206" class="t" text-anchor="middle">Buck converter</text>
+  <text x="325" y="226" class="d" text-anchor="middle">battery → 3.3 V</text>
+  <path class="v33" d="M440,180 H500"/>
+  <path class="gnd" d="M440,225 H500"/>
+
+  <!-- BoSL board -->
+  <rect x="500" y="130" width="260" height="590" rx="10" fill="#f7f0fb" stroke="#6a2c91" stroke-width="3"/>
+  <text x="630" y="164" text-anchor="middle" style="font-weight:700;font-size:20px;fill:#4a1f66">BoSL board v0.5.8</text>
+  <text x="510" y="185" class="p">DC jack</text>
+  <text x="510" y="230" class="p">GND</text>
+  <g class="p" text-anchor="end">
+    <text x="752" y="195">D3</text>
+    <text x="752" y="235">D2</text>
+    <text x="752" y="275">D13</text>
+    <text x="752" y="455">SWA 3V3</text>
+    <text x="752" y="495">A9</text>
+    <text x="752" y="535">GND</text>
+    <text x="752" y="645">D4</text>
+  </g>
+  <rect x="514" y="305" width="232" height="92" rx="6" fill="#fff" stroke="#6a2c91" stroke-width="1.5"/>
+  <text x="530" y="332" class="n">AVR microcontroller</text>
+  <text x="530" y="356" class="n">SIM7000 LTE-M modem</text>
+  <text x="530" y="380" class="n">MCP7940 clock (I²C)</text>
+
+  <line x1="720" y1="130" x2="720" y2="104" stroke="#444" stroke-width="4"/>
+  <rect x="713" y="84" width="14" height="24" rx="5" fill="#333"/>
+  <g stroke="#333" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M738,86 A12,12 0 0 1 738,106"/>
+    <path d="M747,79 A22,22 0 0 1 747,113"/>
+  </g>
+  <text x="768" y="102" style="font-size:14px;font-style:italic;fill:#555">LTE-M to the BoSL IoT server</text>
+
+  <!-- BoSL -> L298N -->
+  <path class="sig" d="M760,190 H860"/>
+  <path class="sig" d="M760,230 H860"/>
+  <path class="sig" d="M760,270 H860"/>
+  <text x="768" y="183" class="wl">PUMP_FWD</text>
+  <text x="768" y="223" class="wl">PUMP_REV</text>
+  <text x="768" y="263" class="wl">SPEED (PWM)</text>
+
+  <!-- L298N -->
+  <rect x="860" y="150" width="220" height="180" rx="6" fill="#fdecee" stroke="#d7263d" stroke-width="2.5"/>
+  <text x="955" y="176" class="t" text-anchor="middle">L298N motor driver</text>
+  <text x="1048" y="168" class="p12">+V</text>
+  <text x="868" y="195" class="p">IN1</text>
+  <text x="868" y="235" class="p">IN2</text>
+  <text x="868" y="275" class="p">ENA (PWM)</text>
+  <text x="1072" y="315" class="p" text-anchor="end">GND</text>
+  <text x="930" y="322" class="p12" text-anchor="middle">OUT1</text>
+  <text x="990" y="322" class="p12" text-anchor="middle">OUT2</text>
+
+  <!-- pump motor -->
+  <path class="mot" d="M930,330 V345"/>
+  <path class="mot" d="M990,330 V345"/>
+  <rect x="860" y="345" width="220" height="70" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="2"/>
+  <circle cx="898" cy="380" r="22" fill="#fff" stroke="#333" stroke-width="2.5"/>
+  <text x="898" y="387" text-anchor="middle" style="font-weight:700;font-size:19px">M</text>
+  <text x="930" y="376" class="t" style="font-size:15px">Peristaltic pump</text>
+  <text x="930" y="396" class="d" style="font-size:13px">DC motor</text>
+
+  <!-- Hall sensor -->
+  <path class="v33" d="M760,450 H860"/>
+  <path class="sig" d="M760,490 H860"/>
+  <path class="gnd" d="M760,530 H860"/>
+  <text x="768" y="443" class="wl" style="fill:#c46a00">switched 3.3 V</text>
+  <text x="768" y="483" class="wl">HALL</text>
+  <rect x="860" y="430" width="220" height="120" rx="6" fill="#f2f2f2" stroke="#555" stroke-width="2"/>
+  <text x="868" y="455" class="p">VCC</text>
+  <text x="868" y="495" class="p">OUT</text>
+  <text x="868" y="535" class="p">GND</text>
+  <text x="914" y="456" class="t">Hall sensor</text>
+  <text x="914" y="476" class="d">(SS49E, analog)</text>
+  <text x="914" y="500" class="d" style="font-size:13px">faces the magnet</text>
+  <text x="914" y="518" class="d" style="font-size:13px">on the pump shaft</text>
+
+  <!-- XKC sensor -->
+  <path class="sig" d="M760,640 H860"/>
+  <text x="768" y="633" class="wl">XKC</text>
+  <rect x="860" y="575" width="220" height="145" rx="6" fill="#fffbea" stroke="#b8860b" stroke-width="2"/>
+  <text x="868" y="645" class="p">OUT</text>
+  <text x="1072" y="625" class="p" text-anchor="end">+V</text>
+  <text x="1072" y="705" class="p" text-anchor="end">GND</text>
+  <text x="914" y="603" class="t">XKC-Y26A-NPN</text>
+  <text x="914" y="625" class="d" style="font-size:13px">on the bottle inlet</text>
+  <text x="914" y="668" class="d" style="font-size:12.5px">brown +V · blue GND</text>
+  <text x="914" y="686" class="d" style="font-size:12.5px">yellow OUT · black M</text>
+
+  <!-- legend and notes -->
+  <text x="30" y="530" class="t">Wires</text>
+  <line x1="30" y1="552" x2="66" y2="552" class="vbat"/><text x="76" y="557" class="n">Battery +V (≈ 11.1 V)</text>
+  <line x1="30" y1="574" x2="66" y2="574" class="v33"/><text x="76" y="579" class="n">3.3 V</text>
+  <line x1="30" y1="596" x2="66" y2="596" class="gnd"/><text x="76" y="601" class="n">Ground</text>
+  <line x1="30" y1="618" x2="66" y2="618" class="sig"/><text x="76" y="623" class="n">Signal</text>
+
+  <text x="30" y="662" class="n">Pin numbers from esky_sampler_me.ino.</text>
+  <text x="30" y="684" class="n">SWA 3V3 is only on while the pump runs.</text>
+  <text x="30" y="706" class="n">The DC jack takes 4.5 V max.</text>
+  <text x="30" y="728" class="n">XKC output is NPN; D4 has a pull-up.</text>
+</svg>
