@@ -161,7 +161,7 @@ All configurable parameters are `#define` constants at the top of `esky_sampler_
 | `SITE_DIR` | `"microscape"` | Server directory path |
 | `SITE_ID` | `"autosampler"` | Device identifier on server |
 
-> **Remote overrides:** `state`, `ml_per_sample`, `ml_per_rev`, `cycle`, `totalTargetVolume`, and `xdelay` are all pulled from the BOSL server at each wake cycle, so you can reconfigure the device without a site visit.
+> **Remote overrides:** `state`, `ml_per_sample`, `ml_per_rev`, `totalTargetVolume`, and `xdelay` are all pulled from the BOSL server at each wake cycle, so you can reconfigure the device without a site visit.
 
 ---
 
@@ -205,7 +205,7 @@ The device reads its operating parameters from `http://www.bosl.com.au/IoT/<SITE
 | `state` | `0` or `1` | `0` = idle (sleep), `1` = active (sample) |
 | `ml_per_sample` | float | Volume per sub-cycle (`0` = don't pump; the device idles like `state = 0`) |
 | `ml_per_rev` | float | Pump calibration |
-| `cycle` | int | Number of sub-cycles |
+| `cycle` | int | Not read by the firmware. Links can still include it; it has no effect |
 | `totalTargetVolume` | float | Total target volume (mL) |
 | `xdelay` | int | Seconds between server checks |
 

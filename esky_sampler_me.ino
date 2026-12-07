@@ -25,7 +25,7 @@
 #define CALIBRATION_TIMEOUT_MS 300000UL  // give up filling the tube during calibration after 5 minutes
 #define MIN_XDELAY_SECS 30               // shortest sleep between server checks
 #define SITE_DIR "CoC"
-#define SITE_ID "fountain_sampler"
+#define SITE_ID "Church_autosampler"
 #define APN "hologram"
 #define MCCMNC "302220"
 #define LOG_TO_WEB true               // logging to web only occurs when true. if false SD log times may not be accurate
@@ -405,11 +405,7 @@ bool ReadAll() {
   if (!ReadMLRev()) {
     return false;
   }
-
-  xDelay(500);
-  if (!ReadCycle()) {
-    return false;
-  }
+  // `cycle` is not read from the server: nothing uses it, and skipping it saves a request.
   xDelay(500);
   if (!ReadTotalTargetVolume()) {
     return false;
@@ -736,79 +732,6 @@ bool ReadMLRev() {
     return false;
   }
   ml_per_rev = value;
-  return true;
-}
-bool ReadCycle() {
-  bool ret = false;
-
-  if (readState == false) {
-    return ret;
-  }
-
-  // 1. Build URL with &Key=
-  dataStr = "AT+HTTPPARA=\"URL\",\"http://www.bosl.com.au/IoT/";
-  dataStr += SITE_DIR;
-  dataStr += "/scripts/ReadMe_v2.php?SiteName=";
-  dataStr += SITE_ID;
-  dataStr += ".csv&Key=";
-  dataStr += "cycle";
-  dataStr += "\"";
-
-  // 2. Initialize HTTP session
-  if (!httpInit()) {
-    return false;
-  }
-
-  sendATcmd(F("AT+HTTPPARA=\"CID\",1"), "OK", 1000);
-  if (strstr(response, "ERROR")) {
-    sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
-    return false;
-  }
-
-  // 3. Set URL
-  sendATcmd(dataStr, "OK", 2000);
-  if (strstr(response, "ERROR")) {
-    sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
-    return false;
-  }
-
-  // 4. Trigger GET request (0 = GET)
-  if (sendATcmd(F("AT+HTTPACTION=0"), "OK", 5000) == false) {
-    sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
-    return false;
-  }
-
-  // 5. Wait for the +HTTPACTION URC
-  if (!waitForHttpAction(45000)) {
-    sendATcmd(F("AT+HTTPTERM"), "OK", 1000);
-    return false;
-  }
-  // 6. Read the payload
-  sendATcmd(F("AT+HTTPREAD"), "OK", 2000);
-  char saved_response[CHARBUFF];
-  strncpy(saved_response, response, CHARBUFF - 1);
-  saved_response[CHARBUFF - 1] = '\0';
-  // 7. Cleanup HTTP session immediately
-  sendATcmd(F("AT+HTTPTERM"), "OK", 1000, 3);
-
-  // 8. Extract the single value from response buffer
-  // Response looks like: "+HTTPREAD: 3\r\n500\r\nOK"
-  char* p = strstr(saved_response, "+HTTPREAD:");
-  if (p == NULL) return false;
-
-  p = strstr(p, "\r\n");  // Find end of +HTTPREAD line
-  if (p == NULL) return false;
-  p += 2;  // Skip \r\n (p now points to the actual data)
-
-  if (strstr(p, "error") != NULL || strlen(p) == 0) {
-    Serial.print(F("Key not found!"));
-    return false;
-  }
-  int parsed = sscanf(p, "%hhu", &cycle);
-  if (parsed != 1) {
-    Serial.println(F("cycle Not Found! "));
-    return false;
-  }
   return true;
 }
 
@@ -1196,15 +1119,20 @@ void openbearer() {
     sendATcmd(F("AT+CSTT=\"" APN "\""), "OK", 1000);
   }
 
-  // Wait for bearer to reach a settled state (1,1 open, or 1,0 closed)
+  // Wait for the bearer to settle. AT+SAPBR=2,1 replies "+SAPBR: 1,<status>,<ip>"
+  // where status is 0 connecting, 1 open, 2 closing, 3 closed.
+  // After the modem powers on it reports 3 (closed), so it can be opened straight away.
   bool ready = false;
   for (int i = 0; i < 20; i++) {
     sendATcmd(F("AT+SAPBR=2,1"), "OK", 1000);
-    if (strstr(response, "1,1") != NULL) {
+    int status = -1;
+    char* s = strstr(response, "+SAPBR:");
+    if (s != NULL) sscanf(s, "+SAPBR: %*d,%d", &status);
+    if (status == 1) {
       Serial.println(F("Bearer already open"));
       return;
     }
-    if (strstr(response, "1,0") != NULL) {
+    if (status == 3) {
       ready = true;
       break;
     }
@@ -1214,7 +1142,8 @@ void openbearer() {
   }
   if (!ready) {
     Serial.println(F("Forcing SAPBR=0,1 to clear stuck state"));
-    sendATcmd(F("AT+SAPBR=0,1"), "OK", 5000);
+    // One try only: ERROR here just means it is already closed, and repeating it doesn't help.
+    sendATcmd(F("AT+SAPBR=0,1"), "OK", 5000, 1);
     delay(1500);
   }
 
